@@ -416,10 +416,10 @@ Command Options Usage:
 > [!NOTE]
 >
 > - bt命令当前只适用于coredump特性场景，调用栈信息仅在stop_reason为以下error时：CUBE_ERROR、CCU_ERROR、MTE_ERROR、VEC_ERROR、FIXP_ERROR，保证准确性。
-> - 对于bt的展示，如果函数名过长，可以参考[链接](https://lldb.llvm.org/use/formatting.html)进行设置：
+> - 对于bt的展示，如果函数名过长，可以参考[LLDB frame-format格式设置说明](https://lldb.llvm.org/use/formatting.html)进行设置：
 >
 >    ```bash
->    setting set frame-format "frame #${frame.index}: ${frame.pc}{ ${module.file.basename}{{${frame.no-debug}${function.pc-offset}}}}{ at ${line.file.basename}:${line.number}{:${line.column}}}{${function.is-optimized} [opt]}{${frame.is-artificial} [artificial]}\n"
+>    settings set frame-format "frame #${frame.index}: ${frame.pc}{ ${module.file.basename}{{${frame.no-debug}${function.pc-offset}}}}{ at ${line.file.basename}:${line.number}{:${line.column}}}{${function.is-optimized} [opt]}{${frame.is-artificial} [artificial]}\n"
 >    ```
 >
 > - 当程序执行run命令后，需先执行image add命令导入调试信息。然后再执行image load命令使导入的调试信息生效。
@@ -504,7 +504,7 @@ msDebug工具支持以下两种启动方式：
 > - 如果不指定，则仅对用户程序运行时首次设置的Device ID进行调试。
 > - Hccl接口不支持单步调试功能，具体接口明细请参见《Ascend C算子开发接口》中的“[Hccl Kernel侧接口](https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/latest/API/ascendcopapi/docs/zh/api/SIMD-API/adv_api/HCCL_communication/HCCL_Kernel/HCCL_usage.md)”章节。
 
-```tex
+```text
 py38) [root@localhost MC2-master]# msdebug /home/xxx/MC2-master/bin/alltoall_custom_aarch64
 msdebug(MindStudio Debugger) is part of MindStudio Operator-dev Tools.
 The tool provides developers with a mechanism for debugging Ascend kernels running on actual hardware.
@@ -556,7 +556,7 @@ Process 2625643 stopped
     (msdebug)
     ```
 
-- 若算子代码被编译进动态库中，通过算子调用符加载，当在运行run命令前设置断点时，回显会告知暂时未找到断点位置（pending on future shared library load），动态库在程序运行后才会被加载，算子调试信息在运行run命令后完成解析，此时断点会重新更新并完成设置。
+- 若算子代码被编译进动态库中，通过算子调用符加载，当在运行run命令前设置断点时，回显会告知暂时未找到断点位置（pending on future shared library load），动态库在程序运行后才会被加载，算子调试信息在运行run命令后完成解析，此时断点会更新并完成设置。
 
     ```bash
     (msdebug) b matmul_leakyrelu_kernel.cpp:55
@@ -574,7 +574,7 @@ Process 2625643 stopped
     __simd_vf__ inline void funcA () {
         for(uint16_t i = 0; i < repeatTimes; ++i) {
             AscendC::Reg::LoadAlign<>(xxxx);
-            __asm__("NOP"); // 增加这一行后，断点可以设置这行
+            __asm__("NOP"); // 增加这一行后，断点可以设置在这行
         }
     }
     ```
@@ -726,7 +726,7 @@ Current breakpoints:
 
 GlobalTensor一般用来存放Global Memory（外部存储）的全局数据。
 
-输入以下命令，进行GlobalTensor变量打印。以cGlobal为例，zGm所在内存地址请参考`address_`字段，此处为“0x000012c045400000”。
+输入以下命令，进行GlobalTensor变量打印。以cGlobal为例，cGlobal所在内存地址请参考`address_`字段，此处为“0x000012c045400000”。
 
 ```bash
 (msdebug) p cGlobal
@@ -792,7 +792,7 @@ LocalTensor一般用于存放AI Core中Local Memory（内部存储）的数据�
 > [!NOTE]
 >
 > - 本用例中，Tensor变量的实际内容保存在UB上，但LocalTensor不一定都保存在UB中，也可能在L1/L0A/L0B上，需要用户根据代码自行判断，然后在打印命令的`-m`选项中选择正确的内存类型。
-> - 若需要以自定义地址为起始进行内存打印，可基于address_字段作为起始地址增加偏移，偏移量单位为字节数，得到偏移后的GM内存地址后，传入内存打印命令即可。
+> - 若需要以自定义地址为起始进行内存打印，可基于address_字段作为起始地址增加偏移，偏移量单位为字节数，得到偏移后的UB内存地址后，传入内存打印命令即可。
 
 **打印所有局部变量**
 
@@ -903,7 +903,7 @@ LocalTensor一般用于存放AI Core中Local Memory（内部存储）的数据�
        86       matmulObj.End();
     ```
 
-2. 用户输入step或s后，开始进入函数内部进行执行。
+2. 用户输入step或s后，开始进入函数内部执行。
 
     ```bash
     (msdebug) s
@@ -1460,7 +1460,7 @@ Current stop state of all blocks:
 
 |字段|释义|
 |----|----|
-| ThreadIDx To ThreadIDx | 从thread到thread，处于活跃的线程|
+| ThreadIdx To ThreadIdx | 从thread到thread，处于活跃的线程|
 | ActiveCount | 线程数 |
 | PC | 程序计数器 |
 | ActiveMask | 表示ActiveCount线程里哪些是活跃的线程，bit=1的表示活跃的线程 |
@@ -1507,7 +1507,7 @@ Current stop state of all blocks:
 
 ### 功能说明
 
-客户现场发生硬件异常时，需要反复压测复现问题，定位效率低。为了解决该问题，系统检测到潜在的硬件异常时，会自动触发一个dump操作，捕获当前的状态信息。msDebug工具通过对异常算子dump文件的解析，即使在没有主动压测的情况下也能收集到足够的数据用于问题分析。通过上述功能，不仅提高了硬件异常问题的定位效率，还减少因反复压测给用户带来的不便。
+客户现场发生硬件异常时，需要反复压测复现问题，定位效率低。为了解决该问题，系统检测到潜在的硬件异常时，会自动触发一个dump操作，捕获当前的状态信息。msDebug工具通过对异常算子dump文件的解析，即使在没有主动压测的情况下也能收集到足够的数据用于问题分析。通过上述功能，不仅提高了硬件异常问题的定位效率，还减少了因反复压测给用户带来的不便。
 
 ### 注意事项
 

@@ -128,7 +128,7 @@ msdebug --help
    python3 ms_install.py uninstall {tools_name}
    ```
 
-   其中{tools_name}配置为需卸载的工具名称，可通过`python3 ms_install.py help`命令查询，在打印信息中的Available Tools字段下显示工具名称。
+   其中`{tools_name}`配置为需卸载的工具名称，可通过`python3 ms_install.py help`命令查询，在打印信息中的Available Tools字段下显示工具名称。
 
    卸载成功打印如下信息：
 
