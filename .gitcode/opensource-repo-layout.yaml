@@ -1,0 +1,168 @@
+# Default to upstream; opt in directories and files wholly added by msdebug.
+# Existing upstream files remain upstream after Ascend adaptation.
+# Added paths were checked against the pre-project baseline c6b6c799d334.
+project: Ascend/msdebug
+
+directories:
+  - path: "."
+    type: upstream
+  - path: "./.devcontainer/"
+    type: source
+  - path: "./.gitcode/"
+    type: source
+  - path: "./.vscode/"
+    type: source
+  - path: "./docs/"
+    type: source
+  - path: "./example/"
+    type: source
+  - path: "./lldb/source/Plugins/Process/Linux/DeviceContext/"
+    type: source
+  - path: "./lldb/source/Plugins/Process/elf-core/device-core/"
+    type: source
+  - path: "./lldb/tools/msdebug/"
+    type: source
+  - path: "./lldb/unittests/Process/Linux/DeviceContext/"
+    type: source
+  - path: "./lldb/unittests/tools/msdebug/"
+    type: source
+  - path: "./package/"
+    type: source
+  - path: "./pre-commit/"
+    type: source
+  - path: "./example/sample_coredump/"
+    type: examples
+  - path: "./lldb/test/Shell/Commands/AscendCommandScriptImmediateOutput/"
+    type: test
+
+files:
+  - path: "./LICENSE"
+    type: license
+  - path: "./.clangd"
+    type: source
+  - path: "./.gitmodules"
+    type: source
+  - path: "./.pre-commit-config.yaml"
+    type: source
+  - path: "./AGENTS.md"
+    type: source
+  - path: "./CMakeLists.txt"
+    type: source
+  - path: "./README_EN.md"
+    type: source
+  - path: "./build.py"
+    type: source
+  - path: "./cmake/Modules/LLVM.cmake"
+    type: source
+  - path: "./cmake/Modules/LLVMTestToolStubs.cmake"
+    type: scripts
+  - path: "./cmake/Modules/Libedit.cmake"
+    type: scripts
+  - path: "./cmake/Modules/MsdebugProjectInclude.cmake"
+    type: scripts
+  - path: "./cmake/Modules/Msdebug_mi.cmake"
+    type: scripts
+  - path: "./cmake/Modules/Ncurses.cmake"
+    type: scripts
+  - path: "./cmake/Modules/PrebuiltLLVM.cmake"
+    type: scripts
+  - path: "./cmake/Modules/PreparePackage.cmake"
+    type: scripts
+  - path: "./cmake/Modules/SecurityFlags.cmake"
+    type: scripts
+  - path: "./cmake/Pack_debugger.cmake"
+    type: source
+  - path: "./dependencies.json"
+    type: source
+  - path: "./download_dependencies.py"
+    type: source
+  - path: "./lldb/include/lldb/Host/posix/AscendDomainSocket.h"
+    type: source
+  - path: "./lldb/include/lldb/Interpreter/OptionValueMemoryType.h"
+    type: source
+  - path: "./lldb/include/lldb/Target/ProcessStatus.h"
+    type: source
+  - path: "./lldb/include/lldb/Utility/AscendVerification.h"
+    type: source
+  - path: "./lldb/include/lldb/Utility/MessageDefines.h"
+    type: source
+  - path: "./lldb/source/Commands/CommandObjectAscend.cpp"
+    type: source
+  - path: "./lldb/source/Commands/CommandObjectAscend.h"
+    type: source
+  - path: "./lldb/source/Host/posix/AscendDomainSocket.cpp"
+    type: source
+  - path: "./lldb/source/Interpreter/OptionValueMemoryType.cpp"
+    type: source
+  - path: "./lldb/source/Plugins/Disassembler/LLVMC/AscendDisassembler310P.cpp"
+    type: source
+  - path: "./lldb/source/Plugins/Disassembler/LLVMC/AscendDisassembler310P.h"
+    type: source
+  - path: "./lldb/source/Plugins/Disassembler/LLVMC/AscendDisassembler910B.cpp"
+    type: source
+  - path: "./lldb/source/Plugins/Disassembler/LLVMC/AscendDisassembler910B.h"
+    type: source
+  - path: "./lldb/source/Plugins/Disassembler/LLVMC/AscendDisassembler950.cpp"
+    type: source
+  - path: "./lldb/source/Plugins/Disassembler/LLVMC/AscendDisassembler950.h"
+    type: source
+  - path: "./lldb/source/Plugins/Disassembler/LLVMC/AscendDisassemblerHelper.cpp"
+    type: source
+  - path: "./lldb/source/Plugins/Disassembler/LLVMC/AscendDisassemblerHelper.h"
+    type: source
+  - path: "./lldb/source/Plugins/DynamicLoader/POSIX-DYLD/InstructionMatcher.cpp"
+    type: source
+  - path: "./lldb/source/Plugins/DynamicLoader/POSIX-DYLD/InstructionMatcher.h"
+    type: source
+  - path: "./lldb/source/Plugins/Process/Linux/AscendCommunicationServer.cpp"
+    type: source
+  - path: "./lldb/source/Plugins/Process/Linux/AscendCommunicationServer.h"
+    type: source
+  - path: "./lldb/source/Plugins/Process/Linux/AscendProcessLinux.cpp"
+    type: source
+  - path: "./lldb/source/Plugins/Process/Linux/AscendProcessLinux.h"
+    type: source
+  - path: "./lldb/source/Plugins/Process/Linux/AscendThreadLinux.cpp"
+    type: source
+  - path: "./lldb/source/Plugins/Process/Linux/AscendThreadLinux.h"
+    type: source
+  - path: "./lldb/source/Plugins/Process/Linux/NativeRegisterContextLinux_ascend.cpp"
+    type: source
+  - path: "./lldb/source/Plugins/Process/Linux/NativeRegisterContextLinux_ascend.h"
+    type: source
+  - path: "./lldb/source/Plugins/Process/Utility/RegisterInfoPOSIX_ascend.cpp"
+    type: source
+  - path: "./lldb/source/Plugins/Process/Utility/RegisterInfoPOSIX_ascend.h"
+    type: source
+  - path: "./lldb/source/Plugins/Process/Utility/RegisterInfoPOSIX_ascend310P.cpp"
+    type: source
+  - path: "./lldb/source/Plugins/Process/Utility/RegisterInfoPOSIX_ascend310P.h"
+    type: source
+  - path: "./lldb/source/Plugins/Process/Utility/RegisterInfoPOSIX_ascend910B.cpp"
+    type: source
+  - path: "./lldb/source/Plugins/Process/Utility/RegisterInfoPOSIX_ascend910B.h"
+    type: source
+  - path: "./lldb/source/Plugins/Process/Utility/RegisterInfoPOSIX_ascend950.cpp"
+    type: source
+  - path: "./lldb/source/Plugins/Process/Utility/RegisterInfoPOSIX_ascend950.h"
+    type: source
+  - path: "./lldb/tools/driver/cli_logo.cpp"
+    type: upstream
+  - path: "./lldb/tools/driver/cli_logo.h"
+    type: source
+  - path: "./lldb/unittests/Process/Linux/AscendProcessLinuxTest.cpp"
+    type: source
+  - path: "./lldb/unittests/Process/elf-core/CMakeLists.txt"
+    type: source
+  - path: "./lldb/unittests/TestingSupport/Plugins/AscendProcessLinuxTestUtils.h"
+    type: source
+  - path: "./llvm/cmake/modules/HandleAscendDebuggerOptions.cmake"
+    type: source
+  - path: "./msdebug-mi/src/msdebug_mi_script.sh"
+    type: source
+  - path: "./lldb/test/Shell/Driver/TestVersion.test"
+    type: test
+  - path: "./lldb/unittests/Process/Utility/RegisterInfoPOSIX_ascend950Test.cpp"
+    type: test
+  - path: "./lldb/unittests/Process/elf-core/ProcessElfCoreDeviceTest.cpp"
+    type: test
