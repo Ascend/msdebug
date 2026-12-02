@@ -31,7 +31,7 @@
 
         ```bash
         cd ./mstt/sample/normal_sample/vec_only/
-        make clean && make
+        make
         ```
 
 2. 设置断点。
@@ -40,7 +40,7 @@
         ```bash
         msdebug add.fatbin
         (msdebug) target create "add.fatbin"
-        Current executable set to '/home/mindstudio/projects/mstt/sample/build/add.fatbin' (aarch64).
+        Current executable set to '/home/mindstudio/projects/mstt/sample/normal_sample/vec_only/add.fatbin' (aarch64).
         (msdebug)
         ```
 
@@ -245,7 +245,6 @@
     mkdir -p build && cd build
     cmake -DCMAKE_BUILD_TYPE=Debug .. && make -j binary package
     bash custom_opp_*.run -q
-    source $ASCEND_HOME_PATH/opp/vendors/customize/bin/set_env.bash
     ```
 
 4. 切换到单算子调用应用目录，编译并得到可执行文件**execute_add_op**。<a id="步骤4"></a>
@@ -370,7 +369,7 @@
 3. 执行以下命令，编译算子并生成动态库。
 
     ```bash
-    source ${install_path}/cann/set_env.sh
+    source $ASCEND_HOME_PATH/bin/setenv.bash
     mkdir -p build && cd build
     cmake -DCMAKE_ASC_ARCHITECTURES=dav-2201 ..
     make -j
