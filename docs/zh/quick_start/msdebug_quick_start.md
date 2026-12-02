@@ -69,7 +69,7 @@ echo 1 > /proc/debug_switch
 #### 2.3.2 修改编译选项并重新部署
 
 **1. 修改编译选项**
-在 Kernel 侧 CMakeLists.txt 首行插入一行配置，用于启用调试信息、禁用编译优化：
+在 Kernel 侧 CMakeLists.txt 首行插入如下配置，用于启用调试信息、禁用编译优化：
 
 ```shell
 cd ~/ot_demo/workspace/src/AddCustom
@@ -82,6 +82,7 @@ printf '%s\n' "if(COMMAND add_ops_compile_options)" "  add_ops_compile_options(A
 ```shell
 bash ./build.sh
 MY_OP_PKG=$(find ./build_out -maxdepth 1 -name "custom_opp_*.run" | head -1) && bash $MY_OP_PKG
+export LD_LIBRARY_PATH=${ASCEND_HOME_PATH}/opp/vendors/customize/op_api/lib:$LD_LIBRARY_PATH
 ```
 
 #### 2.3.3 断点调试与变量查看
@@ -107,12 +108,8 @@ b add_custom.cpp:34
 > 
 > 若您在云服务商提供的容器环境中操作，即使在容器内成功将`/proc/debug_switch`设置并查询为1，该状态也可能是虚假的。出于安全考虑，底层宿主机通常会通过写时复制（CoW）、影子文件或覆盖挂载（overlay mount）等机制对 /proc 目录进行隔离，导致设置未实际生效。
 > 
-> 在此情况下，执行上一节所述的断点设置将触发警告；而按照后续章节运行 `run` 命令时，则会报出如下错误：
->
-> ```text
-> error: 'A' packet returned an error: 8
-> ```
->
+> 断点设置阶段出现「Breakpoint 1: no locations (pending on future shared library load)」与「WARNING: Unable to resolve breakpoint to any actual locations」属正常现象（run 之前算子 kernel 目标文件尚未加载，run 时会自动解析并命中）；只有当运行 run 时报出 error: 'A' packet returned an error: 8，才说明 /proc/debug_switch 未真正生效、调试通道不可用。
+> 
 > 若无法在宿主机上以root权限正确设置 `/proc/debug_switch`，或不具备切换至其他合适环境的条件，则只能跳过本节关于 `msDebug` 的实操体验。
 
 ##### 2.3.3.3 运行算子
