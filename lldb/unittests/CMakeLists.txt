@@ -51,6 +51,50 @@ function(add_unittest_inputs test_name inputs)
   endforeach()
 endfunction()
 
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+
+# A standalone LLDB build with prebuilt LLVM libraries does not build LLVM
+# tools. Build the same yaml2obj tool locally for the unit test inputs.
+set(LLDB_UNITTEST_YAML2OBJ yaml2obj)
+if(LLDB_BUILT_STANDALONE)
+  set(LLDB_UNITTEST_YAML2OBJ lldb-unittest-yaml2obj)
+  add_executable(lldb-unittest-yaml2obj EXCLUDE_FROM_ALL
+    "${LLVM_MAIN_SRC_DIR}/tools/yaml2obj/yaml2obj.cpp")
+  llvm_update_compile_flags(lldb-unittest-yaml2obj)
+  llvm_config(lldb-unittest-yaml2obj ObjectYAML Support)
+endif()
+
+function(add_generated_unittest_inputs test_name)
+  cmake_parse_arguments(ARG "" "OFFSET_SOURCE" "FILES" ${ARGN})
+  set(output_dir "${CMAKE_CURRENT_BINARY_DIR}/Inputs")
+  get_property(multi_config GLOBAL PROPERTY GENERATOR_IS_MULTI_CONFIG)
+  if(multi_config)
+    set(output_dir "${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>/Inputs")
+  endif()
+
+  foreach(file IN LISTS ARG_FILES)
+    list(APPEND sources "${CMAKE_CURRENT_SOURCE_DIR}/Inputs/${file}.yaml")
+    list(APPEND outputs "${output_dir}/${file}")
+  endforeach()
+  if(ARG_OFFSET_SOURCE)
+    set(offset_arg --offset-source "${ARG_OFFSET_SOURCE}")
+    list(APPEND outputs "${output_dir}/offset-test.bin")
+  endif()
+
+  set(script "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/TestingSupport/generate_inputs.py")
+  add_custom_command(
+    OUTPUT ${outputs}
+    COMMAND "${Python3_EXECUTABLE}" "${script}"
+      --yaml2obj "$<TARGET_FILE:${LLDB_UNITTEST_YAML2OBJ}>"
+      --output-dir "${output_dir}"
+      ${offset_arg} ${sources}
+    DEPENDS ${LLDB_UNITTEST_YAML2OBJ} "${script}" ${sources}
+    COMMENT "Generating binary inputs for ${test_name}"
+    VERBATIM)
+  add_custom_target(${test_name}-inputs DEPENDS ${outputs})
+  add_dependencies(${test_name} ${test_name}-inputs)
+endfunction()
+
 add_subdirectory(TestingSupport)
 if (NOT CMAKE_SYSTEM_NAME MATCHES "Windows")
   # FIXME: APITests.exe is not a valid googletest binary.

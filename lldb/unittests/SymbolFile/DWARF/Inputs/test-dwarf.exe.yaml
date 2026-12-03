@@ -1,0 +1,34 @@
+OptionalHeader:
+  AddressOfEntryPoint: 4096
+  ImageBase: 4194304
+  SectionAlignment: 4096
+  FileAlignment: 512
+  Subsystem: IMAGE_SUBSYSTEM_WINDOWS_CUI
+header:
+  Machine: IMAGE_FILE_MACHINE_I386
+  Characteristics: [ IMAGE_FILE_EXECUTABLE_IMAGE, IMAGE_FILE_32BIT_MACHINE ]
+sections:
+  - Name: .text
+    Characteristics: [ IMAGE_SCN_CNT_CODE, IMAGE_SCN_MEM_EXECUTE, IMAGE_SCN_MEM_READ ]
+    VirtualAddress: 4096
+    VirtualSize: 3
+    SectionData: 31C0C3
+  - Name: .debug_abbrev
+    Characteristics: [ IMAGE_SCN_CNT_INITIALIZED_DATA, IMAGE_SCN_MEM_DISCARDABLE, IMAGE_SCN_MEM_READ ]
+    VirtualAddress: 8192
+    VirtualSize: 6
+    # A compile unit with no children or attributes, then the table terminator.
+    SectionData: '011100000000'
+  - Name: .debug_info
+    Characteristics: [ IMAGE_SCN_CNT_INITIALIZED_DATA, IMAGE_SCN_MEM_DISCARDABLE, IMAGE_SCN_MEM_READ ]
+    VirtualAddress: 12288
+    VirtualSize: 12
+    # DWARF v4 CU header and a single DIE with abbrev code 1.
+    SectionData: '080000000400000000000401'
+  - Name: .debug_line
+    Characteristics: [ IMAGE_SCN_CNT_INITIALIZED_DATA, IMAGE_SCN_MEM_DISCARDABLE, IMAGE_SCN_MEM_READ ]
+    VirtualAddress: 16384
+    VirtualSize: 32
+    # DWARF v2 header, empty directory/file tables, and DW_LNE_end_sequence.
+    SectionData: '1C0000000200130000000101FB0E0D0001010101000000010000010000000101'
+symbols: []

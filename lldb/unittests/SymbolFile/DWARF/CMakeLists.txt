@@ -24,8 +24,5 @@ add_lldb_unittest(SymbolFileDWARFTests
     DebugInfoPDB
   )
 
-set(test_inputs
-   test-dwarf.exe
-   DW_AT_default_value-test.yaml)
-
-add_unittest_inputs(SymbolFileDWARFTests "${test_inputs}")
+add_unittest_inputs(SymbolFileDWARFTests DW_AT_default_value-test.yaml)
+add_generated_unittest_inputs(SymbolFileDWARFTests FILES test-dwarf.exe)

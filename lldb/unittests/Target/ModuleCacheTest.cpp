@@ -30,6 +30,7 @@ public:
 protected:
   FileSpec s_cache_dir;
   std::string s_test_executable;
+  uint64_t s_module_size = 0;
 
   void TryGetAndPut(const FileSpec &cache_dir, const char *hostname,
                     bool expect_download);
@@ -41,7 +42,6 @@ static const char dummy_remote_dir[] = "bin";
 static const char module_name[] = "TestModule.so";
 static const char module_uuid[] =
     "F4E7E991-9B61-6AD4-0073-561AC3D9FA10-C043A476";
-static const size_t module_size = 5602;
 
 static FileSpec GetDummyRemotePath() {
   FileSpec fs("/", FileSpec::Style::posix);
@@ -67,9 +67,13 @@ static FileSpec GetSysrootView(FileSpec spec, const char *hostname) {
 void ModuleCacheTest::SetUp() {
   s_cache_dir = HostInfo::GetProcessTempDir();
   s_test_executable = GetInputFilePath(module_name);
+  s_module_size =
+      FileSystem::Instance().GetByteSize(FileSpec(s_test_executable));
+  ASSERT_GT(s_module_size, 0u);
 }
 
-static void VerifyDiskState(const FileSpec &cache_dir, const char *hostname) {
+static void VerifyDiskState(const FileSpec &cache_dir, const char *hostname,
+                            uint64_t module_size) {
   FileSpec uuid_view = GetUuidView(cache_dir);
   EXPECT_TRUE(FileSystem::Instance().Exists(uuid_view))
       << "uuid_view is: " << uuid_view.GetPath();
@@ -87,7 +91,7 @@ void ModuleCacheTest::TryGetAndPut(const FileSpec &cache_dir,
   ModuleSpec module_spec;
   module_spec.GetFileSpec() = GetDummyRemotePath();
   module_spec.GetUUID().SetFromStringRef(module_uuid);
-  module_spec.SetObjectSize(module_size);
+  module_spec.SetObjectSize(s_module_size);
   ModuleSP module_sp;
   bool did_create;
   bool download_called = false;
@@ -129,7 +133,7 @@ TEST_F(ModuleCacheTest, GetAndPut) {
 
   const bool expect_download = true;
   TryGetAndPut(test_cache_dir, dummy_hostname, expect_download);
-  VerifyDiskState(test_cache_dir, dummy_hostname);
+  VerifyDiskState(test_cache_dir, dummy_hostname, s_module_size);
 }
 
 TEST_F(ModuleCacheTest, GetAndPutUuidExists) {
@@ -145,7 +149,7 @@ TEST_F(ModuleCacheTest, GetAndPutUuidExists) {
 
   const bool expect_download = false;
   TryGetAndPut(test_cache_dir, dummy_hostname, expect_download);
-  VerifyDiskState(test_cache_dir, dummy_hostname);
+  VerifyDiskState(test_cache_dir, dummy_hostname, s_module_size);
 }
 
 TEST_F(ModuleCacheTest, GetAndPutStrangeHostname) {
@@ -154,5 +158,5 @@ TEST_F(ModuleCacheTest, GetAndPutStrangeHostname) {
 
   const bool expect_download = true;
   TryGetAndPut(test_cache_dir, "tab\tcolon:asterisk*", expect_download);
-  VerifyDiskState(test_cache_dir, "tab_colon_asterisk_");
+  VerifyDiskState(test_cache_dir, "tab_colon_asterisk_", s_module_size);
 }

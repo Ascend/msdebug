@@ -39,7 +39,6 @@ constexpr llvm::StringLiteral
     k_module_uuid("80008338-82A0-51E5-5922-C905D23890DA-BDDEFECC");
 constexpr llvm::StringLiteral k_function_symbol("boom");
 constexpr llvm::StringLiteral k_hidden_function_symbol("boom_hidden");
-const size_t k_module_size = 3784;
 
 ModuleSpec GetTestModuleSpec();
 
@@ -144,7 +143,8 @@ FileSpec BuildCacheDirWithBreakpadSymbol(const FileSpec &test_dir) {
 ModuleSpec GetTestModuleSpec() {
   ModuleSpec module_spec(GetRemotePath(), ArchSpec(k_arch));
   module_spec.GetUUID().SetFromStringRef(k_module_uuid);
-  module_spec.SetObjectSize(k_module_size);
+  FileSpec local_file(GetInputFilePath(k_module_file));
+  module_spec.SetObjectSize(FileSystem::Instance().GetByteSize(local_file));
   return module_spec;
 }
 

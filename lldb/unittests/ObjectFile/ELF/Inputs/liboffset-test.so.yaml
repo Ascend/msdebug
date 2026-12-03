@@ -1,0 +1,20 @@
+FileHeader:
+  Class: ELFCLASS64
+  Data: ELFDATA2LSB
+  Type: ET_DYN
+  Machine: EM_AARCH64
+Sections:
+  - Name: .text
+    Type: SHT_PROGBITS
+    Flags: [ SHF_ALLOC, SHF_EXECINSTR ]
+    Address: 0x1000
+    AddressAlign: 4
+    Content: C0035FD6
+    # Keep the original file size so LLDB reads the whole slice for its CRC32.
+    Size: 3196
+ProgramHeaders:
+  - Type: PT_LOAD
+    Flags: [ PF_R, PF_X ]
+    VAddr: 0x1000
+    FirstSec: .text
+    LastSec: .text

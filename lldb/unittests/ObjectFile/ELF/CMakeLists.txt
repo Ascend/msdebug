@@ -9,9 +9,9 @@ add_lldb_unittest(ObjectFileELFTests
     LLVMTestingSupport
   )
 
-set(test_inputs
+add_generated_unittest_inputs(ObjectFileELFTests
+  OFFSET_SOURCE liboffset-test.so
+  FILES
   early-section-headers.so
   liboffset-test.so
-  offset-test.bin
   )
-add_unittest_inputs(ObjectFileELFTests "${test_inputs}")

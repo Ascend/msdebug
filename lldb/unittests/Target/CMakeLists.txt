@@ -31,10 +31,9 @@ add_lldb_unittest(TargetTests
       Support
   )
 
-set(test_inputs
+add_unittest_inputs(TargetTests AndroidModule.so.sym)
+add_generated_unittest_inputs(TargetTests FILES
   AndroidModule.so
-  AndroidModule.so.sym
   AndroidModule.unstripped.so
   TestModule.so
   )
-add_unittest_inputs(TargetTests "${test_inputs}")
