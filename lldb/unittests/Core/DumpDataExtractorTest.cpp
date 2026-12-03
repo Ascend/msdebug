@@ -7,6 +7,7 @@
 //===----------------------------------------------------------------------===//
 
 #include "lldb/Core/DumpDataExtractor.h"
+#include "lldb/DataFormatters/FormatManager.h"
 #include "lldb/Host/FileSystem.h"
 #include "lldb/Host/HostInfo.h"
 #include "lldb/Utility/DataBufferHeap.h"
@@ -14,7 +15,9 @@
 #include "lldb/Utility/Endian.h"
 #include "lldb/Utility/StreamString.h"
 #include "gtest/gtest.h"
+#include <cmath>
 #include <complex>
+#include <cstdlib>
 #include <limits>
 
 using namespace lldb;
@@ -273,6 +276,104 @@ TEST_F(DumpDataExtractorTest, Formats) {
   // Has no special handling, intended for use elsewhere.
   TestDump<int>(99, lldb::Format::eFormatVoid, "0x00000063");
 }
+
+#ifdef MS_DEBUGGER
+TEST_F(DumpDataExtractorTest, HiF8AllEncodings) {
+  // Expected values are laid out by the encoding ranges in the HiF8 table.
+  // Each range lists its first byte, number of exponents, first exponent,
+  // exponent step, and number of mantissa bits.
+  struct Range {
+    unsigned start, count;
+    int first_exponent, exponent_step;
+    unsigned mantissa_bits;
+  };
+  const Range ranges[] = {
+      {0x08, 1, 0, 0, 3},   {0x10, 1, 1, 0, 3},   {0x18, 1, -1, 0, 3},
+      {0x20, 2, 2, 1, 3},   {0x30, 2, -2, -1, 3}, {0x40, 4, 4, 1, 2},
+      {0x50, 4, -4, -1, 2}, {0x60, 8, 8, 1, 1},   {0x70, 8, -8, -1, 1},
+  };
+  float expected[128] = {};
+  for (unsigned i = 1; i <= 7; ++i)
+    expected[i] = std::ldexp(1.0f, static_cast<int>(i) - 23);
+  for (const auto &range : ranges) {
+    unsigned n = 1u << range.mantissa_bits;
+    for (unsigned e = 0; e < range.count; ++e)
+      for (unsigned m = 0; m < n; ++m)
+        expected[range.start + e * n + m] = std::ldexp(
+            static_cast<float>(n + m),
+            range.first_exponent + static_cast<int>(e) * range.exponent_step -
+                static_cast<int>(range.mantissa_bits));
+  }
+  expected[0x6f] = std::numeric_limits<float>::infinity();
+
+  for (unsigned code = 0; code < 256; ++code) {
+    SCOPED_TRACE(code);
+    uint8_t data = code;
+    StreamString result;
+    DataExtractor extractor(&data, 1, endian::InlHostByteOrder(), 4);
+    EXPECT_EQ(1u, DumpDataExtractor(extractor, &result, 0, eFormatHiF8, 1, 1, 1,
+                                    LLDB_INVALID_ADDRESS, 0, 0));
+    std::string text = result.GetString().str();
+    char *end = nullptr;
+    float actual = std::strtof(text.c_str(), &end);
+    ASSERT_NE(end, text.c_str());
+    EXPECT_EQ(*end, '\0');
+    if (code == 0x80) {
+      EXPECT_TRUE(std::isnan(actual));
+    } else {
+      float reference = expected[code & 0x7f];
+      if (code & 0x80)
+        reference = -reference;
+      EXPECT_EQ(reference, actual);
+    }
+  }
+}
+
+TEST_F(DumpDataExtractorTest, HiF8Formats) {
+  Format format = eFormatInvalid;
+  ASSERT_TRUE(FormatManager::GetFormatFromCString("hif8", format));
+  EXPECT_EQ(eFormatHiF8, format);
+  ASSERT_TRUE(FormatManager::GetFormatFromCString("hif8[]", format));
+  EXPECT_EQ(eFormatVectorOfHiF8, format);
+  EXPECT_EQ(eFormatHiF8, FormatManager::GetSingleItemFormat(format));
+  TestDump(std::vector<uint8_t>{0x00, 0x08, 0x88, 0x6f, 0xef, 0x80},
+           eFormatVectorOfHiF8, "{0 1 -1 +Inf -Inf NaN}");
+  const uint8_t data[] = {0, 0};
+  TestDumpImpl(data, sizeof(data), 2, 1, 1, LLDB_INVALID_ADDRESS, eFormatHiF8,
+               "error: unsupported byte size (2) for hif8 format");
+}
+
+TEST_F(DumpDataExtractorTest, HiF8ShortData) {
+  const uint8_t bytes[] = {0x08, 0x88, 0x00, 0x00};
+  auto buffer = std::make_shared<DataBufferHeap>(bytes, sizeof(bytes));
+  DataExtractor data(buffer, endian::InlHostByteOrder(), 4);
+
+  // The backing buffer has four bytes but only the first two were read.
+  ASSERT_EQ(2u, data.SetData(buffer, 0, 2));
+  StreamString result;
+  EXPECT_EQ(2u, DumpDataExtractor(data, &result, 0, eFormatVectorOfHiF8, 4, 1,
+                                  1, LLDB_INVALID_ADDRESS, 0, 0));
+  EXPECT_EQ("{1 -1}", result.GetString());
+
+  result.Clear();
+  EXPECT_EQ(2u, DumpDataExtractor(data, &result, 0, eFormatHiF8, 1, 4, 4,
+                                  LLDB_INVALID_ADDRESS, 0, 0));
+  EXPECT_EQ("1 -1", result.GetString());
+
+  // A real zero within the valid range must still be printed.
+  ASSERT_EQ(3u, data.SetData(buffer, 0, 3));
+  result.Clear();
+  EXPECT_EQ(3u, DumpDataExtractor(data, &result, 0, eFormatVectorOfHiF8, 4, 1,
+                                  1, LLDB_INVALID_ADDRESS, 0, 0));
+  EXPECT_EQ("{1 -1 0}", result.GetString());
+
+  ASSERT_EQ(4u, data.SetData(buffer, 0, 4));
+  result.Clear();
+  EXPECT_EQ(4u, DumpDataExtractor(data, &result, 0, eFormatVectorOfHiF8, 4, 1,
+                                  1, LLDB_INVALID_ADDRESS, 0, 0));
+  EXPECT_EQ("{1 -1 0 0}", result.GetString());
+}
+#endif
 
 TEST_F(DumpDataExtractorTest, FormatCharArray) {
   // Unlike the other formats, charArray isn't 1 array of N chars.

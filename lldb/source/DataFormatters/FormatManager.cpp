@@ -48,6 +48,7 @@ static constexpr FormatInfo g_format_infos[] = {
     {eFormatFloat, 'f', "float"},
 #ifdef MS_DEBUGGER
     {eFormatBFloat16, '\0', "brain float16"},
+    {eFormatHiF8, '\0', "hif8"},
 #endif
     {eFormatOctal, 'o', "octal"},
     {eFormatOSType, 'O', "OSType"},
@@ -66,6 +67,7 @@ static constexpr FormatInfo g_format_infos[] = {
     {eFormatVectorOfUInt64, '\0', "uint64_t[]"},
 #ifdef MS_DEBUGGER
     {eFormatVectorOfBFloat16, '\0', "bfloat16[]"},
+    {eFormatVectorOfHiF8, '\0', "hif8[]"},
 #endif
     {eFormatVectorOfFloat16, '\0', "float16[]"},
     {eFormatVectorOfFloat32, '\0', "float32[]"},
@@ -448,6 +450,11 @@ lldb::Format FormatManager::GetSingleItemFormat(lldb::Format vector_format) {
   case eFormatVectorOfFloat32:
   case eFormatVectorOfFloat64:
     return eFormatFloat;
+
+#ifdef MS_DEBUGGER
+  case eFormatVectorOfHiF8:
+    return eFormatHiF8;
+#endif
 
   default:
     return lldb::eFormatInvalid;

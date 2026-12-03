@@ -176,6 +176,7 @@ enum Format {
   eFormatFloat,
 #ifdef MS_DEBUGGER
   eFormatBFloat16,
+  eFormatHiF8,
 #endif
   eFormatOctal,
   eFormatOSType, ///< OS character codes encoded into an integer 'PICT' 'text'
@@ -195,6 +196,7 @@ enum Format {
   eFormatVectorOfUInt64,
 #ifdef MS_DEBUGGER
   eFormatVectorOfBFloat16,
+  eFormatVectorOfHiF8,
 #endif
   eFormatVectorOfFloat16,
   eFormatVectorOfFloat32,
@@ -205,10 +207,10 @@ enum Format {
                          ///< character arrays that can contain non printable
                          ///< characters
   eFormatAddressInfo,    ///< Describe what an address points to (func + offset
-                      ///< with file/line, symbol + offset, data, etc)
-  eFormatHexFloat,    ///< ISO C99 hex float string
-  eFormatInstruction, ///< Disassemble an opcode
-  eFormatVoid,        ///< Do not print this
+                         ///< with file/line, symbol + offset, data, etc)
+  eFormatHexFloat,       ///< ISO C99 hex float string
+  eFormatInstruction,    ///< Disassemble an opcode
+  eFormatVoid,           ///< Do not print this
   eFormatUnicode8,
   kNumFormats
 };

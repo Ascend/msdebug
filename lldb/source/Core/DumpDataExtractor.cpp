@@ -62,6 +62,53 @@ float int2float(uint32_t i) {
 }
 
 static constexpr size_t BFLOAT_SIZE = 2;
+
+// HiF8 has a variable-length dot prefix and sign-magnitude exponent.
+static float HiF8ToFloat(uint8_t bits) {
+  const uint8_t magnitude = bits & 0x7f;
+  if (magnitude == 0)
+    return bits ? std::numeric_limits<float>::quiet_NaN() : 0.0f;
+  if (magnitude == 0x6f)
+    return bits & 0x80 ? -std::numeric_limits<float>::infinity()
+                       : std::numeric_limits<float>::infinity();
+
+  int exponent;
+  unsigned mantissa_bits;
+  if (magnitude < 0x08) {
+    exponent = static_cast<int>(magnitude) - 23;
+    return std::ldexp(bits & 0x80 ? -1.0f : 1.0f, exponent);
+  }
+  if (magnitude < 0x10) {
+    exponent = 0;
+    mantissa_bits = 3;
+  } else {
+    unsigned exponent_bits;
+    if (magnitude < 0x20) {
+      exponent_bits = 1;
+      mantissa_bits = 3;
+    } else if (magnitude < 0x40) {
+      exponent_bits = 2;
+      mantissa_bits = 3;
+    } else if (magnitude < 0x60) {
+      exponent_bits = 3;
+      mantissa_bits = 2;
+    } else {
+      exponent_bits = 4;
+      mantissa_bits = 1;
+    }
+    const unsigned exponent_field =
+        (magnitude >> mantissa_bits) & ((1u << exponent_bits) - 1);
+    const unsigned sign_bit = 1u << (exponent_bits - 1);
+    exponent = sign_bit | (exponent_field & (sign_bit - 1));
+    if (exponent_field & sign_bit)
+      exponent = -exponent;
+  }
+  const unsigned mantissa = magnitude & ((1u << mantissa_bits) - 1);
+  float value = std::ldexp(static_cast<float>((1u << mantissa_bits) | mantissa),
+                           exponent - static_cast<int>(mantissa_bits));
+  return bits & 0x80 ? -value : value;
+}
+
 static float base2float(uint32_t base) {
   static constexpr uint8_t INDEX_NUM = 8;
   static constexpr uint8_t DECIMAL_NUM = 7;
@@ -73,7 +120,7 @@ static float base2float(uint32_t base) {
   static constexpr uint32_t FLOAT_OFFSET_BIT = 127;
   index_bit = index_bit + FLOAT_OFFSET_BIT - offset_bit ;
   decimal_bit = decimal_bit << (23ull - DECIMAL_NUM);
-  
+
   uint32_t value = (sign_bit << 31) | (index_bit << 23) | decimal_bit;
   return int2float(value);
 }
@@ -723,6 +770,18 @@ lldb::offset_t lldb_private::DumpDataExtractor(
       break;
 
 #ifdef MS_DEBUGGER
+    case eFormatHiF8: {
+      if (item_byte_size != 1) {
+        s->Printf("error: unsupported byte size (%" PRIu64 ") for hif8 format",
+                  (uint64_t)item_byte_size);
+        return offset;
+      }
+      llvm::APFloat value(HiF8ToFloat(DE.GetU8(&offset)));
+      llvm::SmallVector<char, 32> text;
+      value.toString(text);
+      s->AsRawOstream() << text;
+    } break;
+
     case eFormatBFloat16: {
       std::ostringstream ss;
       if (item_byte_size == BFLOAT_SIZE) {
@@ -888,6 +947,13 @@ lldb::offset_t lldb_private::DumpDataExtractor(
       break;
 
 #ifdef MS_DEBUGGER
+    case eFormatVectorOfHiF8:
+      s->PutChar('{');
+      offset = DumpDataExtractor(DE, s, offset, eFormatHiF8, 1, item_byte_size,
+                                 item_byte_size, LLDB_INVALID_ADDRESS, 0, 0);
+      s->PutChar('}');
+      break;
+
     case eFormatVectorOfBFloat16:
       s->PutChar('{');
       offset =

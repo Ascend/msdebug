@@ -153,6 +153,7 @@ msDebug工具还提供了以下扩展程序，具体请参考[**表 1** 扩展�
 <td class="cellrowborder" valign="top" width="28.84%" headers="mcps1.2.5.1.3 "><p id="zh-cn_topic_0000001979357376_zh-cn_topic_0000001831604757_p191651552183115">读内存。</p>
 </td>
 <td class="cellrowborder" valign="top" width="39.01%" headers="mcps1.2.5.1.4 "><pre class="code_wrap" id="zh-cn_topic_0000001979357376_zh-cn_topic_0000001831604757_screen138271438203917">x -m GM -f float16[] 0x00001240c0037000 -c 2 -s 128 -E 0</pre>
+<p>查看 HiF8 数据可指定格式 <code>hif8[]</code>，例如 <code>x -m GM -f hif8[] 0x00001240c0037000 -c 2 -s 128 -E 0</code>。每个 HiF8 元素占 1 字节；该格式按用户指定的方式解码内存，不判断数据的实际类型或设备型号。</p>
 <ul id="zh-cn_topic_0000001979357376_zh-cn_topic_0000001831604757_ul13312958144010"><li>-m：指定内存位置，支持GM/UB/L0A/L0B/L0C/L1/FB/STACK/DCACHE/ICACHE，其中STACK/DCACHE/ICACHE仅在“解析异常算子dump文件”时使用。</li><li>-s：指定每行打印字节数。</li><li>-c：指定打印的行数。</li><li>-f：指定打印的数据类型。</li><li>-E/--offset：指定打印时跳过前x个元素。</li><li><em id="zh-cn_topic_0000001979357376_zh-cn_topic_0000001831604757_i15451171161210">0x00001240c0037000</em>：需要读取的内存地址，请根据实际环境进行替换。</li></ul>
 </td>
 </tr>

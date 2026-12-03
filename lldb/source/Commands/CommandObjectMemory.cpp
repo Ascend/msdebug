@@ -129,6 +129,8 @@ public:
         return 0;
 
       case eFormatBoolean:
+      case eFormatHiF8:
+      case eFormatVectorOfHiF8:
       case eFormatVectorOfSInt8:
       case eFormatVectorOfUInt8:
         return 1;
@@ -198,6 +200,15 @@ public:
       break;
 
 #ifdef MS_DEBUGGER
+    case eFormatHiF8:
+      if (!byte_size_option_set)
+        byte_size_value = 1;
+      if (!num_per_line_option_set)
+        m_num_per_line = 1;
+      if (!count_option_set)
+        format_options.GetCountValue() = 8;
+      break;
+
     case eFormatBFloat16:
       static constexpr uint64_t BYTE_NUM = 2;
       static constexpr uint64_t ROW_NUM = 4;
@@ -314,6 +325,7 @@ public:
     case eFormatVectorOfUInt128:
 #ifdef MS_DEBUGGER
     case eFormatVectorOfBFloat16:
+    case eFormatVectorOfHiF8:
 #endif
       if (!byte_size_option_set)
         byte_size_value = 128;
@@ -918,6 +930,13 @@ protected:
                        target->GetArchitecture().GetDataByteSize());
 
     Format format = m_format_options.GetFormat();
+#ifdef MS_DEBUGGER
+    // A short read leaves the rest of the zero-filled buffer uninitialized
+    // from the target's perspective; do not display it as HiF8 zeroes.
+    if ((format == eFormatHiF8 || format == eFormatVectorOfHiF8) &&
+        bytes_read < total_byte_size)
+      data.SetData(data_sp, 0, bytes_read);
+#endif
     if (((format == eFormatChar) || (format == eFormatCharPrintable)) &&
         (item_byte_size != 1)) {
       // if a count was not passed, or it is 1
@@ -1414,6 +1433,7 @@ protected:
       case eFormatFloat: // TODO: add support for floats soon
 #ifdef MS_DEBUGGER
       case eFormatBFloat16:
+      case eFormatHiF8:
 #endif
       case eFormatCharPrintable:
       case eFormatBytesWithASCII:
@@ -1437,6 +1457,7 @@ protected:
       case eFormatVectorOfUInt128:
 #ifdef MS_DEBUGGER
       case eFormatVectorOfBFloat16:
+      case eFormatVectorOfHiF8:
 #endif
       case eFormatOSType:
       case eFormatComplexInteger:
