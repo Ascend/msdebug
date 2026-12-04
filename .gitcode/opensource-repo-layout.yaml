@@ -20,6 +20,8 @@ directories:
     type: source
   - path: "./lldb/source/Plugins/Process/elf-core/device-core/"
     type: source
+  - path: "./lldb/tools/driver/"
+    type: upstream
   - path: "./lldb/tools/msdebug/"
     type: source
   - path: "./lldb/unittests/Process/Linux/DeviceContext/"
@@ -145,10 +147,6 @@ files:
   - path: "./lldb/source/Plugins/Process/Utility/RegisterInfoPOSIX_ascend950.cpp"
     type: source
   - path: "./lldb/source/Plugins/Process/Utility/RegisterInfoPOSIX_ascend950.h"
-    type: source
-  - path: "./lldb/tools/driver/cli_logo.cpp"
-    type: upstream
-  - path: "./lldb/tools/driver/cli_logo.h"
     type: source
   - path: "./lldb/unittests/Process/Linux/AscendProcessLinuxTest.cpp"
     type: source
