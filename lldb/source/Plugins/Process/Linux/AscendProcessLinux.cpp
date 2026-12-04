@@ -128,6 +128,10 @@ HandleResult AscendProcessLinux::HandleStubDeviceInfo(const DeviceInfoMsg& devic
   m_device_ids.insert(device_info_msg.device_id);
   if (m_device_context) {
     LLDB_LOG(log, "device context has been constructed");
+    if (!m_device_context->IsTgidMatched(device_info_msg.tgid)) {
+      m_device_context->ClearIpcMappings(device_info_msg.tgid);
+      m_device_context->UpdateTgid(device_info_msg.tgid);
+    }
     return error;
   }
   if (m_client_device_id == -1) {
@@ -187,6 +191,7 @@ HandleResult AscendProcessLinux::HandleStubKernelInfo(const KernelInfoMsg& kerne
         // to notify the client to remove the previously loaded kernel binary and restart
         // resolving device breakpoints.
         binary_info.reset_all_device_binary = 1U;
+        m_device_context->ClearIpcMappings(tgid);
         m_device_context->UpdateTgid(tgid);
       } else {
         binary_info.reset_all_device_binary = 0U;
@@ -241,6 +246,7 @@ HandleResult AscendProcessLinux::HandleStubIpcMemInfo(
     }
 
     auto device_id = it->second.first;
+    auto tgid = it->second.second;
     if (!m_device_context->IsDeviceIdMatched(device_id)) {
       LLDB_LOG(log, "device id {0} from client {1} is not matched", device_id,
                m_client_socket);
@@ -255,7 +261,7 @@ HandleResult AscendProcessLinux::HandleStubIpcMemInfo(
       std::vector<char> keyVec(std::begin(ipc_mem_info_msg.key),
                                std::end(ipc_mem_info_msg.key));
       m_device_context->AddIpcMemInfo(ipc_mem_info_msg.addr,
-                                      ipc_mem_info_msg.size, keyVec);
+                                      ipc_mem_info_msg.size, keyVec, tgid);
     }
 
   } while (0);

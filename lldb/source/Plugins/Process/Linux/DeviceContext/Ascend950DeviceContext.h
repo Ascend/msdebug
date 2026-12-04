@@ -22,6 +22,7 @@
 
 #include "AclRuntime.h"
 #include "DeviceContext.h"
+#include "IpcMemoryRegistry.h"
 
 namespace lldb_private {
 
@@ -69,17 +70,24 @@ public:
   {
     m_soc_type = SocType::ASCEND950DT;
   }
-  ~Ascend950DTDeviceContext() = default;
+  ~Ascend950DTDeviceContext() override;
 
   virtual Status Init() override;
   size_t ReadGlobalMemory(lldb::addr_t addr, size_t size, void *data) override;
   size_t WriteGlobalMemory(lldb::addr_t addr, size_t size, const void *data) override;
-  virtual void AddIpcMemInfo(lldb::addr_t addr, size_t size, std::vector<char> key) override;
+  virtual void AddIpcMemInfo(lldb::addr_t addr, size_t size,
+                             std::vector<char> key, int32_t tgid) override;
   virtual void RemoveIpcMemInfo(lldb::addr_t addr) override;
+  void ClearIpcMappings(int32_t new_tgid) override;
 
 private:
+  void ClosePendingIpcMappings();
+  void ClearAllIpcMappings();
+
   SocType m_soc_type;
   AclRuntime m_acl_runtime;
+  IpcMemoryRegistry m_ipc_registry;
+  std::vector<IpcMemoryRecord> m_pending_close;
 };
 
 

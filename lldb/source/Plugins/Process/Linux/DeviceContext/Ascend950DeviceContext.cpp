@@ -358,145 +358,6 @@ Status Ascend950DeviceContext::GetWarpInfo(WarpInfo &info,  uint16_t warp_id,
                         (uint8_t *)&info, sizeof(WarpInfo));
 }
 
-class IpcMemoryMapper {
-  struct MemoryMapping {
-    uint64_t phys_start;
-    uint64_t virt_start;
-    size_t size;
-    std::vector<char> key;
-
-    bool operator<(const MemoryMapping &other) const {
-      return phys_start < other.phys_start;
-    }
-  };
-
-public:
-  bool AddMapping(uint64_t phys_addr, uint64_t virt_addr, size_t size,
-                  const std::vector<char> &key) {
-    MemoryMapping new_map{phys_addr, virt_addr, size, key};
-
-    // 检查重叠
-    auto it = m_mappings.lower_bound(new_map);
-
-    // 与前一个区间比较
-    if (it != m_mappings.begin()) {
-      auto prev = std::prev(it);
-      if (prev->phys_start + prev->size > phys_addr) {
-        return false;
-      }
-    }
-
-    // 与后一个区间比较
-    if (it != m_mappings.end()) {
-      if (phys_addr + size > it->phys_start) {
-        return false;
-      }
-    }
-
-    m_mappings.insert(new_map);
-    return true;
-  }
-
-  bool Translate(uint64_t phys_addr, uint64_t &virt_addr,
-                 uint64_t &offset) const {
-    Log *log = GetLog(LLDBLog::Process);
-    LLDB_LOGF(log, "searching element.phys_start >= 0x%lx", phys_addr);
-    MemoryMapping key{phys_addr, 0, 0, {}};
-    auto it = m_mappings.upper_bound(key);
-    if (it == m_mappings.begin()) {
-      LLDB_LOGF(log, "cannot find element that is <= phys_addr=0x%lx",
-                phys_addr);
-      return false;
-    }
-    --it;
-    const auto &m = *it;
-    uint64_t phys_end = m.phys_start + m.size;
-    LLDB_LOGF(log, "found element phys_start=0x%lx phys_end=0x%lx",
-              m.phys_start, phys_end);
-
-    if (phys_addr >= m.phys_start && phys_addr < phys_end) {
-      offset = phys_addr - m.phys_start;
-      virt_addr = m.virt_start + offset;
-      return true;
-    } else {
-      LLDB_LOGF(log,
-                "target addr 0x%lx is not in the range of the found element",
-                phys_addr);
-      return false;
-    }
-  }
-
-  // 移除映射
-  void RemoveMapping(uint64_t addr) {
-    MemoryMapping key{addr, 0, 0, {}};
-    auto it = m_mappings.find(key);
-    if (it != m_mappings.end()) {
-      m_mappings.erase(it);
-    }
-  }
-
-  bool QuaryKey(uint64_t addr, std::vector<char> &key) {
-    MemoryMapping tmp{addr, 0, 0, {}};
-    auto it = m_mappings.find(tmp);
-    if (it != m_mappings.end()) {
-      key = it->key;
-      return true;
-    }
-    return false;
-  }
-
-  bool IsFullyMapped(uint64_t phys_addr, size_t size) const {
-    if (size == 0) {
-      return true; // 空区间视为合法
-    }
-
-    uint64_t req_end = phys_addr + size;
-
-    // 找到第一个 phys_start >= phys_addr 的映射
-    MemoryMapping key{phys_addr, 0, 0};
-    auto it = m_mappings.lower_bound(key);
-
-    // 如果第一个映射起点大于 phys_addr，说明前面有空洞
-    if (it != m_mappings.begin()) {
-      --it;
-    }
-
-    uint64_t covered_until = phys_addr;
-
-    while (covered_until < req_end) {
-      // 当前没有任何映射
-      if (it == m_mappings.end()) {
-        return false;
-      }
-
-      const auto &m = *it;
-
-      // 当前映射起点已经超过已覆盖位置, 出现空洞
-      if (m.phys_start > covered_until) {
-        return false;
-      }
-
-      uint64_t m_end = m.phys_start + m.size;
-
-      // 映射结束位置在当前所需之前, 不足
-      if (m_end <= covered_until) {
-        ++it;
-        continue;
-      }
-
-      // 扩展已覆盖区域
-      covered_until = m_end;
-      ++it;
-    }
-
-    return true;
-  }
-
-private:
-  std::set<MemoryMapping> m_mappings;
-};
-
-static IpcMemoryMapper g_ipc_mapper;
 
 Status Ascend950DTDeviceContext::Init() {
   Log *log = GetLog(LLDBLog::Process);
@@ -540,28 +401,30 @@ size_t Ascend950DTDeviceContext::ReadGlobalMemory(addr_t addr, size_t size,
     return 0;
   }
 
-  if (!g_ipc_mapper.IsFullyMapped(addr, size)) {
-    LLDB_LOGF(log, "mem not fully mapped on ipc mem. addr=0x%lx size=%lu", addr,
-              size);
-    return 0;
-  }
-
-  uint64_t sharedAddr = 0UL;
-  uint64_t offset = 0UL;
-  if (!g_ipc_mapper.Translate(addr, sharedAddr, offset)) {
-    LLDB_LOGF(log, "ipc mem translate failed addr=0x%lx", addr);
-    return 0;
-  }
-
   Status acl_error = m_acl_runtime.EnsureDevice(m_virtual_device_id);
   if (acl_error.Fail()) {
     LLDB_LOGF(log, "EnsureDevice failed: %s", acl_error.AsCString());
     return 0;
   }
-  acl_error = m_acl_runtime.Memcpy(data, size, (const void *)sharedAddr, size,
-                                   AclRuntime::Direction::DeviceToHost);
-  if (acl_error.Fail()) {
-    LLDB_LOGF(log, "ReadGlobalMemory failed: %s", acl_error.AsCString());
+
+  bool copy_failed = false;
+  const bool copied =
+      m_ipc_registry.WithMapping(addr, size, [&](uint64_t virt_addr) {
+        Status copy_error =
+            m_acl_runtime.Memcpy(data, size, (const void *)virt_addr, size,
+                                 AclRuntime::Direction::DeviceToHost);
+        if (copy_error.Fail()) {
+          LLDB_LOGF(log, "ReadGlobalMemory failed: %s", copy_error.AsCString());
+          copy_failed = true;
+          return false;
+        }
+        return true;
+      });
+  if (!copied) {
+    if (!copy_failed) {
+      LLDB_LOGF(log, "ipc mem translate failed addr=0x%lx size=%lu", addr,
+                size);
+    }
     return 0;
   }
   return size;
@@ -582,43 +445,47 @@ size_t Ascend950DTDeviceContext::WriteGlobalMemory(addr_t addr, size_t size,
     return 0;
   }
 
-  if (!g_ipc_mapper.IsFullyMapped(addr, size)) {
-    LLDB_LOGF(log, "mem not fully mapped on ipc mem. addr=0x%lx size=%lu", addr,
-              size);
-    return 0;
-  }
-
-  uint64_t sharedAddr = 0UL;
-  uint64_t offset = 0UL;
-  if (!g_ipc_mapper.Translate(addr, sharedAddr, offset)) {
-    LLDB_LOGF(log, "ipc mem translate failed addr=0x%lx", addr);
-    return 0;
-  }
-
   Status acl_error = m_acl_runtime.EnsureDevice(m_virtual_device_id);
   if (acl_error.Fail()) {
     LLDB_LOGF(log, "EnsureDevice failed: %s", acl_error.AsCString());
     return 0;
   }
-  acl_error = m_acl_runtime.Memcpy((void *)sharedAddr, size, data, size,
-                                   AclRuntime::Direction::HostToDevice);
-  if (acl_error.Fail()) {
-    LLDB_LOGF(log, "WriteGlobalMemory failed: %s", acl_error.AsCString());
+
+  bool copy_failed = false;
+  const bool copied =
+      m_ipc_registry.WithMapping(addr, size, [&](uint64_t virt_addr) {
+        Status copy_error =
+            m_acl_runtime.Memcpy((void *)virt_addr, size, data, size,
+                                 AclRuntime::Direction::HostToDevice);
+        if (copy_error.Fail()) {
+          LLDB_LOGF(log, "WriteGlobalMemory failed: %s",
+                    copy_error.AsCString());
+          copy_failed = true;
+          return false;
+        }
+        return true;
+      });
+  if (!copied) {
+    if (!copy_failed) {
+      LLDB_LOGF(log, "ipc mem translate failed addr=0x%lx size=%lu", addr,
+                size);
+    }
     return 0;
   }
   return size;
 }
 
 void Ascend950DTDeviceContext::AddIpcMemInfo(lldb::addr_t addr, size_t size,
-                                             std::vector<char> key) {
+                                             std::vector<char> key,
+                                             int32_t tgid) {
   Log *log = GetLog(LLDBLog::Process);
+  ClosePendingIpcMappings();
   Status acl_error = m_acl_runtime.EnsureDevice(m_virtual_device_id);
   if (acl_error.Fail()) {
     LLDB_LOGF(log, "EnsureDevice failed: %s", acl_error.AsCString());
     return;
   }
-  std::vector<char> existing_key;
-  if (g_ipc_mapper.QuaryKey(addr, existing_key)) {
+  if (m_ipc_registry.Contains(addr)) {
     LLDB_LOGF(log, "ipc addr 0x%lx already mapped, skip import",
               (uint64_t)addr);
     return;
@@ -635,7 +502,8 @@ void Ascend950DTDeviceContext::AddIpcMemInfo(lldb::addr_t addr, size_t size,
     return;
   }
 
-  if (!g_ipc_mapper.AddMapping(addr, (uint64_t)sharedAddr, size, key)) {
+  IpcMemoryRecord record{addr, (uint64_t)sharedAddr, size, key, tgid};
+  if (!m_ipc_registry.Add(record)) {
     LLDB_LOG(log, "AddMapping failed, rollback ipc import");
     Status close_error = m_acl_runtime.IpcMemClose(key);
     if (close_error.Fail()) {
@@ -649,30 +517,77 @@ void Ascend950DTDeviceContext::AddIpcMemInfo(lldb::addr_t addr, size_t size,
 
 void Ascend950DTDeviceContext::RemoveIpcMemInfo(lldb::addr_t addr) {
   Log *log = GetLog(LLDBLog::Process);
-  Status acl_error = m_acl_runtime.EnsureDevice(m_virtual_device_id);
-  if (acl_error.Fail()) {
-    LLDB_LOGF(log, "EnsureDevice failed: %s", acl_error.AsCString());
-    return;
-  }
+  ClosePendingIpcMappings();
 
-  // quary key
-  std::vector<char> key;
-  if (!g_ipc_mapper.QuaryKey(addr, key)) {
+  // Invalidate the translation before touching the device so a freed address
+  // can never be translated again.
+  IpcMemoryRecord record;
+  if (!m_ipc_registry.Remove(addr, record)) {
     LLDB_LOGF(log, "addr 0x%lx is not in ipc map", addr);
     return;
   }
 
-  // close ipc mem
-  acl_error = m_acl_runtime.IpcMemClose(key);
+  Status acl_error = m_acl_runtime.EnsureDevice(m_virtual_device_id);
   if (acl_error.Fail()) {
-    LLDB_LOGF(log, "ipc mem close failed: %s", acl_error.AsCString());
+    LLDB_LOGF(log, "EnsureDevice failed: %s", acl_error.AsCString());
+    m_pending_close.push_back(record);
     return;
   }
 
-  // remove addr from map
-  g_ipc_mapper.RemoveMapping(addr);
+  acl_error = m_acl_runtime.IpcMemClose(record.key);
+  if (acl_error.Fail()) {
+    LLDB_LOGF(log, "ipc mem close failed, keep pending: %s",
+              acl_error.AsCString());
+    m_pending_close.push_back(record);
+    return;
+  }
 
   LLDB_LOGF(log, "RemoveIpcMemInfo done addr=0x%lx ", addr);
+}
+
+Ascend950DTDeviceContext::~Ascend950DTDeviceContext() { ClearAllIpcMappings(); }
+
+void Ascend950DTDeviceContext::ClearIpcMappings(int32_t new_tgid) {
+  Log *log = GetLog(LLDBLog::Process);
+  std::vector<IpcMemoryRecord> records;
+  // Keep mappings owned by the new process; clear only the old process's data.
+  m_ipc_registry.TakeOtherOwners(new_tgid, records);
+  for (const auto &record : records) {
+    Status error = m_acl_runtime.IpcMemClose(record.key);
+    if (error.Fail()) {
+      LLDB_LOGF(log, "clear old ipc mapping close failed, keep pending: %s",
+                error.AsCString());
+      m_pending_close.push_back(record);
+    }
+  }
+  ClosePendingIpcMappings();
+}
+
+void Ascend950DTDeviceContext::ClearAllIpcMappings() {
+  Log *log = GetLog(LLDBLog::Process);
+  std::vector<IpcMemoryRecord> records;
+  m_ipc_registry.TakeAll(records);
+  records.insert(records.end(), m_pending_close.begin(), m_pending_close.end());
+  m_pending_close.clear();
+  for (const auto &record : records) {
+    Status error = m_acl_runtime.IpcMemClose(record.key);
+    if (error.Fail()) {
+      LLDB_LOGF(log, "clear ipc mapping close failed: %s", error.AsCString());
+    }
+  }
+}
+
+void Ascend950DTDeviceContext::ClosePendingIpcMappings() {
+  Log *log = GetLog(LLDBLog::Process);
+  for (auto it = m_pending_close.begin(); it != m_pending_close.end();) {
+    Status error = m_acl_runtime.IpcMemClose(it->key);
+    if (error.Fail()) {
+      LLDB_LOGF(log, "retry pending ipc close failed: %s", error.AsCString());
+      ++it;
+    } else {
+      it = m_pending_close.erase(it);
+    }
+  }
 }
 
 #endif // ifdef MS_DEBUGGER

@@ -117,7 +117,7 @@ public:
 
   typedef std::function<void(const DebugRecvInfo &info)> Callback;
   DeviceContext(const ::pid_t pid, const uint32_t device_id, const uint32_t virtual_device_id);
-  ~DeviceContext();
+  virtual ~DeviceContext();
   virtual Status Init();
 
   virtual Status Resume(const InterruptPosInfo &pos_info) const;
@@ -192,10 +192,13 @@ public:
   void UpdateTgid(const int32_t tgid);
   virtual bool IsValidGlobalAddr(lldb::addr_t addr, size_t size);
   virtual void AddIpcMemInfo(lldb::addr_t addr, size_t size,
-                             std::vector<char> key) {
+                             std::vector<char> key, int32_t tgid) {
     return;
   }
   virtual void RemoveIpcMemInfo(lldb::addr_t addr) { return; }
+  // Called when the debuggee process changes; implementations may drop
+  // process-scoped resources such as IPC mappings.
+  virtual void ClearIpcMappings(int32_t new_tgid) { return; }
 
   size_t ReadSIMTStack(lldb::addr_t addr, size_t size,
                        const MemoryTypeInfo &memory_type_info,

@@ -14,3 +14,5 @@ target_include_directories(AclRuntimeTests PRIVATE
 target_compile_definitions(AclRuntimeTests PRIVATE MS_DEBUGGER=1
   FAKE_ACL_RT_LIB_PATH="${CMAKE_CURRENT_BINARY_DIR}/fakelibs/libacl_rt.so"
   FAKE_ACL_RT_MISSING_LIB_PATH="${CMAKE_CURRENT_BINARY_DIR}/fakelibs/libacl_rt_missing.so")
+
+add_subdirectory(registry)
