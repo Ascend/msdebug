@@ -25,6 +25,7 @@
 #include "lldb/Utility/StringExtractorGDBRemote.h"
 #include "llvm/Support/SHA256.h"
 
+#include <cerrno>
 #include <cstring>
 #include <fstream>
 #include <iomanip>
@@ -156,21 +157,26 @@ void AscendCommunicationServer::Listen(Socket *client_socket) {
   PacketExtractor extractor;
   static constexpr std::size_t MAX_SIZE = 8192;
   std::vector<char> buffer(MAX_SIZE);
-  size_t read_size;
-  while (m_is_running) {
-    while(client_socket->IsValid()) {
-      read_size = MAX_SIZE;
-      Status status = client_socket->Read(buffer.data(), read_size);
-      if (read_size > 0) {
-        extractor.Feed(buffer.data(), read_size);
-        if (extractor.ExtractEscapedPacket(packet)) {
-          break;
-        }
-      }
+  extractor.Clear();
+  while (m_is_running && client_socket->IsValid()) {
+    size_t read_size = MAX_SIZE;
+    Status status = client_socket->Read(buffer.data(), read_size);
+    if (status.Fail()) {
+      if (status.GetType() == lldb::eErrorTypePOSIX &&
+          (status.GetError() == EAGAIN || status.GetError() == EWOULDBLOCK))
+        continue;
+      LLDB_LOG(GetLog(POSIXLog::Process), "Client read failed: {0}", status);
+      break;
     }
-    extractor.Clear();
-    m_msg_handler_hook(client_socket, packet);
+    if (read_size == 0)
+      break;
+    extractor.Feed(buffer.data(), read_size);
+    if (extractor.ExtractEscapedPacket(packet)) {
+      extractor.Clear();
+      m_msg_handler_hook(client_socket, packet);
+    }
   }
+  client_socket->Close();
 }
 
 void AscendCommunicationServer::SetMsgHandlerHook(ClientMsgHandlerHook &&hook) {
