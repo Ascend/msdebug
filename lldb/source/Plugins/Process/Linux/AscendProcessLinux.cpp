@@ -128,9 +128,11 @@ HandleResult AscendProcessLinux::HandleStubDeviceInfo(const DeviceInfoMsg& devic
   m_device_ids.insert(device_info_msg.device_id);
   if (m_device_context) {
     LLDB_LOG(log, "device context has been constructed");
-    if (!m_device_context->IsTgidMatched(device_info_msg.tgid)) {
+    if (m_device_context->IsDeviceIdMatched(device_info_msg.device_id) &&
+        !m_device_context->IsTgidMatched(device_info_msg.tgid)) {
+      // IPC reports may arrive before the kernel report. Clear old mappings
+      // now, but keep the active TGID until the kernel switch sets reset=1.
       m_device_context->ClearIpcMappings(device_info_msg.tgid);
-      m_device_context->UpdateTgid(device_info_msg.tgid);
     }
     return error;
   }

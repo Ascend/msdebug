@@ -64,6 +64,9 @@ public:
     Status Init() override { return Status(); }
     bool StartListenThread() override { return true; }
     Status EnableDebugMode() override { return Status(); }
+    void ClearIpcMappings(int32_t tgid) override {
+      m_cleared_tgids.push_back(tgid);
+    }
     Status CheckRegisterAddr(CoreType core_type, uint64_t addr) const override {
         return Status();
     }
@@ -134,6 +137,7 @@ public:
     }
 
     SocType m_soc_type = SocType::SOC_END;
+    std::vector<int32_t> m_cleared_tgids;
     std::vector<CoreInfo> m_cores_info;
     Status m_cores_status;
     std::vector<WarpInfo> m_warps_info;
@@ -337,6 +341,48 @@ CreateProcess(MainLoop &mainloop, NativeProcessLinux::Manager &manager,
 }
 
 } // namespace
+
+TEST_F(AscendProcessLinuxTest, DeviceReportPreservesKernelProcessSwitch) {
+  HostInfo::Initialize();
+  MainLoop mainloop;
+  NativeProcessLinux::Manager manager(mainloop);
+  GDBRemoteCommunicationServerLLGS gdb_server(mainloop, manager);
+  std::shared_ptr<FakeDeviceContext> device_ctx;
+  auto process = CreateProcess(mainloop, manager, gdb_server, device_ctx);
+  device_ctx->UpdateTgid(101);
+
+  DeviceInfoMsg device_info{0, 0, 202, "test"};
+  ASSERT_TRUE(process->HandleStubDeviceInfo(device_info).Success());
+  EXPECT_TRUE(device_ctx->IsTgidMatched(101));
+  EXPECT_EQ(device_ctx->m_cleared_tgids, std::vector<int32_t>({202}));
+
+  KernelInfoMsg kernel_info{};
+  kernel_info.kernel_name = "test";
+  kernel_info.pc_base_addr = 0x1000;
+  kernel_info.elf = {'e', 'l', 'f'};
+  process->m_stop = true;
+  ASSERT_TRUE(process->HandleStubKernelInfo(kernel_info).Success());
+
+  DeviceBinaryInfo binary_info{};
+  ASSERT_TRUE(process->ConsumeKernelBinary(binary_info));
+  EXPECT_EQ(binary_info.reset_all_device_binary, 1u);
+  EXPECT_TRUE(device_ctx->IsTgidMatched(202));
+}
+
+TEST_F(AscendProcessLinuxTest, OtherDeviceReportDoesNotClearActiveMappings) {
+  HostInfo::Initialize();
+  MainLoop mainloop;
+  NativeProcessLinux::Manager manager(mainloop);
+  GDBRemoteCommunicationServerLLGS gdb_server(mainloop, manager);
+  std::shared_ptr<FakeDeviceContext> device_ctx;
+  auto process = CreateProcess(mainloop, manager, gdb_server, device_ctx);
+  device_ctx->UpdateTgid(101);
+
+  DeviceInfoMsg device_info{1, 0, 202, "test"};
+  ASSERT_TRUE(process->HandleStubDeviceInfo(device_info).Success());
+  EXPECT_TRUE(device_ctx->IsTgidMatched(101));
+  EXPECT_TRUE(device_ctx->m_cleared_tgids.empty());
+}
 
 TEST_F(AscendProcessLinuxTest, FixSimtPC_SimtCoreMatchingWarp_UpdatesPC) {
   HostInfo::Initialize();
