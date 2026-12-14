@@ -1,5 +1,32 @@
 # **FAQs**
 
+## `pc=0` Error When Debugging on Atlas Inference Products
+
+**Symptom**
+
+When debugging with msDebug on Atlas inference products, the error reports a PC value of 0.
+
+**Example**
+
+```text
+Process 11520 stopped
+[Switching to focus on Kernel MatmuLCustom_xxx, CoreId 7, Type aie]
+* thread #1, name=execte_matmul_, stop reason= signal SIGTRAP
+      frame 0: 0x0000000
+->     0x0: addb %al, (%rax)
+       0x2: addb %al, (%rax)
+       0x4: addb %al, (%rax)
+       0x6: addb %al, (%rax)
+```
+
+**Solution**
+
+As the root user, run the following command to set the target device's log level to INFO. Replace `{device_id}` with the actual device ID, then retry debugging.
+
+```bash
+msnpureport -g info -d {device_id}
+```
+
 ## msDebug Cannot Print Tensor Variables, Prompting "Unavailable" or "Memory Read Failed"
 
 **Symptom**
@@ -51,7 +78,7 @@ The HDK driver package is not installed using the `--debug` option, or the drive
     - The container environment has permission to access the device node.
 
     > [!NOTE]
-    > 
+    >
     > You are advised to add the `--privileged --device=/dev/drv_debug` option to the container startup command to ensure that the device node on which debugging depends is mapped and the container environment can access the node.
 
 ## Operator Execution Fails When the `continue` Command Is Run After the msDebug Breakpoint in the Kernel Function Is Hit

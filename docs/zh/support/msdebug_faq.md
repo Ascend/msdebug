@@ -1,5 +1,32 @@
 # **FAQ**
 
+## Atlas 推理系列产品调试时出现 `pc=0` 报错
+
+**问题现象**
+
+在 Atlas 推理系列产品上使用 msDebug 调试时，报错中的 PC 值为 0。
+
+**示例**
+
+```text
+Process 11520 stopped
+[Switching to focus on Kernel MatmuLCustom_xxx, CoreId 7, Type aie]
+* thread #1, name=execte_matmul_, stop reason= signal SIGTRAP
+      frame 0: 0x0000000
+->     0x0: addb %al, (%rax)
+       0x2: addb %al, (%rax)
+       0x4: addb %al, (%rax)
+       0x6: addb %al, (%rax)
+```
+
+**解决方案**
+
+以 root 用户执行以下命令，将目标设备的日志级别设置为 INFO。将 `{device_id}` 替换为实际设备 ID，执行后重新调试。
+
+```bash
+msnpureport -g info -d {device_id}
+```
+
 ## msDebug工具打印Tensor变量功能不可用，提示“unavailable”或“memory read failed”
 
 **问题现象**
@@ -51,7 +78,7 @@ void Foo(const LocalTensor<float> &a); // 该写法变量a可正常打印
     - 容器环境具有该设备节点的访问权限。
 
     > [!NOTE]
-    > 
+    >
     > 建议在容器启动命令中增加选项--privileged --device=/dev/drv_debug，可保证调试依赖的设备节点被映射，且允许容器环境访问该节点。
 
 ## msDebug工具断点设置在核函数内，命中断点后执行continue命令，算子运行失败
