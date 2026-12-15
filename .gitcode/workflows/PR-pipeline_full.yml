@@ -35,11 +35,6 @@ stages:
         outputs:
           need_build: ${{ steps.set-skip.outputs.need_build }}
         steps:
-          - name: checkout
-            uses: checkout
-            with:
-              ref: refs/merge-requests/${{ env.PR_ID }}/merge
-              fetch-depth: 0
           - name: Only_doc_commit
             id: filter
             uses: paths-changes-filter
