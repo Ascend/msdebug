@@ -10,15 +10,15 @@ The following operator call scenarios are supported:
 
 - Kernel launch operator development: kernel launch
 
-    For details about the kernel launch scenario, see [Completing Kernel Launch Based on the Sample Project](https://www.hiascend.com/document/detail/en/CANNCommunityEdition/latest/programug/Ascendcopdevg/docs/en/guide/programming_guide/appendix/kernel_direct_call_from_sample.md) in Ascend C Operator Development Guide. For details about the operation, see [Debugging a Vector Operator on the Board](../best_practices/msdebug_basic_cases.md#debugging-a-vector-operator-on-the-board).
+    For details about the kernel launch scenario, see [Completing Kernel Launch Based on the Sample Project](https://gitcode.com/cann/asc-devkit/blob/9.3.0/docs/en/guide/programming_guide/appendix/kernel_direct_call_from_sample.md) in Ascend C Operator Development Guide. For details about the operation, see [Debugging a Vector Operator on the Board](../best_practices/msdebug_basic_cases.md#debugging-a-vector-operator-on-the-board).
 
 - Project-based operator development: single-operator API calling
 
-    For details about the single-operator API execution scenario, see "Project-based Operator Development" > [Single-Operator API Execution](https://www.hiascend.com/document/detail/en/CANNCommunityEdition/latest/programug/Ascendcopdevg/docs/en/guide/programming_guide/advanced_programming/aclnn_operator_development/invocation/single_operator_api_call.md) in Ascend C Operator Development Guide. For details about the operation, see [Calling AscendCL Single-Operator](../best_practices/msdebug_basic_cases.md#calling-ascendcl-single-operator).
+    For details about the single-operator API execution scenario, see "Project-based Operator Development" > [Single-Operator API Execution](https://gitcode.com/cann/asc-devkit/blob/9.3.0/docs/en/guide/programming_guide/advanced_programming/aclnn_operator_development/invocation/single_operator_api_call.md) in Ascend C Operator Development Guide. For details about the operation, see [Calling AscendCL Single-Operator](../best_practices/msdebug_basic_cases.md#calling-ascendcl-single-operator).
 
 - AI framework operator adaptation: PyTorch framework
 
-    For details about the single-operator calling scenario through the PyTorch framework, see the OpPlugin in [TorchNPU Supporting Software Libraries](https://www.hiascend.com/document/detail/en/Pytorch/latest/userguide/SuppLib/FrameworkPTAdapter/26.1.0/en/supported_suites_and_third_party_libraries/supported_suites_and_third_party_libraries.md). For details about the operation, see [Debugging the Operators Called by a PyTorch Interface](../best_practices/msdebug_basic_cases.md#debugging-the-operators-called-by-a-pytorch-interface).
+    For details about the single-operator calling scenario through the PyTorch framework, see the OpPlugin in [TorchNPU Supporting Software Libraries](https://gitcode.com/Ascend/pytorch/blob/v2.15.0-26.3.0/docs/en/user_guide/libraries.md). For details about the operation, see [Debugging the Operators Called by a PyTorch Interface](../best_practices/msdebug_basic_cases.md#debugging-the-operators-called-by-a-pytorch-interface).
 
 **Additional Information**
 
@@ -46,7 +46,7 @@ msDebug also provides the following extension program. For details, see [**Table
 
 - Install msDebug by referring to the [MindStudio Debugger Installation Guide](../install_guide/msdebug_install_guide.md).
 - To enable msDebug, install the NPU driver and firmware using either of the following methods (method 1 is recommended for CANN 8.1.RC1 and later, and driver 25.0.RC1 and later):
-    - Method 1: Specify the `--full` option during driver installation, and then run the `echo 1 > /proc/debug_switch` command as the `root` user to enable the debugging channel. Then the msDebug tool can be used.
+    - Method 1: Specify the `--full` option during driver installation, and then run the `echo 1 > /proc/debug_switch` command as the root user to enable the debugging channel. Then the msDebug tool can be used.
 
         ```bash
         ./Ascend-hdk-<chip_type>-npu-driver_<version>_linux-<arch>.run --full
@@ -205,7 +205,7 @@ The following products are supported:
 </td>
 <td class="cellrowborder" valign="top" width="11.4%" headers="mcps1.2.5.1.2 "><p id="zh-cn_topic_0000001979357376_zh-cn_topic_0000001831604757_p435865434578">-</p>
 </td>
-<td class="cellrowborder" valign="top" width="28.84%" headers="mcps1.2.5.1.3 "><p id="zh-cn_topic_0000001979357376_zh-cn_topic_0000001831604757_p735955412488">Switches the simt thread focused by the debugger. Supported for use in simt_vf during on-board debugging.</p>
+<td class="cellrowborder" valign="top" width="28.84%" headers="mcps1.2.5.1.3 "><p id="zh-cn_topic_0000001979357376_zh-cn_topic_0000001831604757_p735955412488">Switches the SIMT thread focused by the debugger. Supported for use in simt_vf during on-board debugging.</p>
 </td>
 <td class="cellrowborder" valign="top" width="39.01%" headers="mcps1.2.5.1.4 "><pre class="code_wrap" id="zh-cn_topic_0000001979357376_zh-cn_topic_0000001831604757_screen5372121319416">ascend thread &lt;(thread_id_x, thread_id_y, thread_id_z)&gt;</pre>
 </td>
@@ -416,10 +416,10 @@ Command Options Usage:
 > [!NOTE]
 >
 > - Currently, the `bt` command applies only to the coredump feature scenario. The call stack information is accurate only when `stop_reason` is `CUBE_ERROR`, `CCU_ERROR`, `MTE_ERROR`, `VEC_ERROR`, or `FIXP_ERROR`.
-> - If the function name displayed in the `bt` command is too long, you can set it by referring to [formatting](https://lldb.llvm.org/use/formatting.html).
+> - If the function name displayed in the `bt` command is too long, you can set it by referring to [LLDB frame-format settings](https://lldb.llvm.org/use/formatting.html):
 >
 >    ```bash
->    setting set frame-format "frame #${frame.index}: ${frame.pc}{ ${module.file.basename}{{${frame.no-debug}${function.pc-offset}}}}{ at ${line.file.basename}:${line.number}{:${line.column}}}{${function.is-optimized} [opt]}{${frame.is-artificial} [artificial]}\n"
+>    settings set frame-format "frame #${frame.index}: ${frame.pc}{ ${module.file.basename}{{${frame.no-debug}${function.pc-offset}}}}{ at ${line.file.basename}:${line.number}{:${line.column}}}{${function.is-optimized} [opt]}{${frame.is-artificial} [artificial]}\n"
 >    ```
 >
 > - After the `run` command is executed, run the `image add` command to import the debugging information. Then, run the `image load` command for the imported debugging information to take effect.
@@ -436,7 +436,7 @@ The msDebug tool can be started in either of the following ways.
 
 > [!NOTE]
 >
-> If `Cannot read termcap database; using dumb terminal settings` is displayed, configure `export TERMINFO=xx` to eliminate the message. `xx` indicates the local TERMINFO path.
+> If `Cannot read termcap database; using dumb terminal settings` is displayed, configure `export TERMINFO=xx` to eliminate the message. `xx` indicates the local TERMINFO path:
 >
 > ```bash
 > export TERMINFO=xx    # You can run the infocmp -D command to query the value of xx. You can select a path that meets the current terminal configuration as the value of TERMINFO
@@ -452,7 +452,7 @@ The msDebug tool can be started in either of the following ways.
 
         > [!NOTE]
         >
-        > - Perform one-click compilation and running based on the kernel framework of the Ascend C operator to generate the executable file `application` on the NPU. For details, see [Completing Kernel Launch Based on the Sample Project](https://www.hiascend.com/document/detail/en/CANNCommunityEdition/latest/programug/Ascendcopdevg/docs/en/guide/programming_guide/appendix/kernel_direct_call_from_sample.md) in Ascend C Operator Development Guide.
+        > - Perform one-click compilation and running based on the kernel framework of the Ascend C operator to generate the executable file `application` on the NPU. For details, see [Completing Kernel Launch Based on the Sample Project](https://gitcode.com/cann/asc-devkit/blob/9.3.0/docs/en/guide/programming_guide/appendix/kernel_direct_call_from_sample.md) in Ascend C Operator Development Guide.
         > - If the executable file has other input parameters, pass them as follows:
         >
         >    ```bash
@@ -476,7 +476,7 @@ The msDebug tool can be started in either of the following ways.
 
         > [!NOTE]
         >
-        > For details about the single-operator calling scenario through the PyTorch framework, see the OpPlugin in [TorchNPU Supporting Software Libraries](https://gitcode.com/Ascend/docs/blob/master/FrameworkPTAdapter/26.1.0/en/supported_suites_and_third_party_libraries/supported_suites_and_third_party_libraries.md).
+        > For details about the single-operator calling scenario through the PyTorch framework, see the OpPlugin in [TorchNPU Supporting Software Libraries](https://gitcode.com/Ascend/pytorch/blob/v2.15.0-26.3.0/docs/en/user_guide/libraries.md).
 
 **Exiting Debugging**
 
@@ -502,9 +502,9 @@ When debugging a single-process multi-thread MC2 operator, you can run the `asce
 > [!NOTE]
 >
 > - If no device ID is specified, only the device ID set for the first time during program running is debugged.
-> - The HCCL APIs do not support step-by-step debugging. For details about the APIs, see [HCCL Kernel APIs](https://www.hiascend.com/document/detail/en/CANNCommunityEdition/latest/API/ascendcopapi/docs/en/api/SIMD-API/adv_api/HCCL_communication/HCCL_Kernel/HCCL_usage.md) in Ascend C Operator Development API Reference.
+> - The HCCL APIs do not support step-by-step debugging. For details about the APIs, see [HCCL Kernel APIs](https://gitcode.com/cann/asc-devkit/blob/9.3.0/docs/en/api/SIMD-API/adv_api/HCCL_communication/HCCL_Kernel/HCCL_usage.md) in Ascend C Operator Development API Reference.
 
-```tex
+```text
 py38) [root@localhost MC2-master]# msdebug /home/xxx/MC2-master/bin/alltoall_custom_aarch64
 msdebug(MindStudio Debugger) is part of MindStudio Operator-dev Tools.
 The tool provides developers with a mechanism for debugging Ascend kernels running on actual hardware.
@@ -556,7 +556,7 @@ When using msDebug to debug an operator, you can set line breakpoints on the exe
     (msdebug)
     ```
 
-- If the operator code is compiled into the dynamic library and loaded by using the operator launch symbol, when a breakpoint is set before the `run` command is executed, the command output indicates that the breakpoint position is not found (pending on future shared library load). The dynamic library is loaded only after the program is executed. The operator debugging information is parsed after the `run` command is executed, and then the breakpoint is updated and reset.
+- If the operator code is compiled into the dynamic library and loaded by using the operator launch symbol, when a breakpoint is set before the `run` command is executed, the command output indicates that the breakpoint position is not found (pending on future shared library load). The dynamic library is loaded only after the program is executed. The operator debugging information is parsed after the `run` command is executed, and then the breakpoint is updated and set successfully.
 
     ```bash
     (msdebug) b matmul_leakyrelu_kernel.cpp:55
@@ -726,7 +726,7 @@ After a breakpoint is hit, you can run the `p variable_name` command to print th
 
 `GlobalTensor` is used to store the global data of the global memory (external storage).
 
-You can run the following commands to print `GlobalTensor`. The following takes `cGlobal` as an example. The `address_` field specifies the memory address of `zGm`. In this example, the value is 0x000012c045400000.
+You can run the following commands to print `GlobalTensor`. The following takes `cGlobal` as an example. The `address_` field specifies the memory address of `cGlobal`. In this example, the value is 0x000012c045400000.
 
 ```bash
 (msdebug) p cGlobal
@@ -792,7 +792,7 @@ The actual content of the tensor is stored in the UB memory. You can run the fol
 > [!NOTE]
 >
 > - In this sample, the actual content of the tensor variables is stored in the UB. However, the local tensor may be stored in the UB, L1, L0A, or L0B. You need to determine store location based on the code, and select the correct memory type for the `-m` option of the printing command.
-> - If you want to print the memory starting from a custom address, you can add an offset based on the `address_` field as the start address. The unit of the offset is byte. After the offset GM memory address is obtained, enter it into the memory printing command.
+> - If you want to print the memory starting from a custom address, you can add an offset based on the `address_` field as the start address. The unit of the offset is bytes. After you obtain the resulting UB memory address, enter it into the memory printing command.
 
 **Printing All Local Variables**
 
@@ -903,7 +903,7 @@ To understand the code execution details, you can run the `thread step-over` com
        86       matmulObj.End();
     ```
 
-2. Input `step` or `s` to enter the function for execution.
+2. After you enter `step` or `s`, the program starts executing inside the function.
 
     ```bash
     (msdebug) s
@@ -1460,7 +1460,7 @@ For details about the key information, see the following table.
 
 | Field | Description |
 | ---- | ---- |
-| ThreadIDx To ThreadIDx | From thread to thread, the active threads  |
+| ThreadIdx To ThreadIdx | From thread to thread, the active threads |
 | ActiveCount | Number of threads |
 | PC | Program counter |
 | ActiveMask | Indicates which threads among the ActiveCount threads are active. A bit value of 1 indicates an active thread. |
@@ -1487,7 +1487,7 @@ Queries information about the simt threads used by the currently focused core.
 
 **`ascend thread <(thread_id_x, thread_id_y, thread_id_z)>`**
 
-Switches the simt thread focused by the debugger.
+Switches the SIMT thread focused by the debugger.
 
 ```bash
 (msdebug) ascend thread (0,8,0)
@@ -1507,17 +1507,17 @@ Switches the simt thread focused by the debugger.
 
 ### Function
 
-If a hardware issue happens onsite, repeated stress tests are needed to reproduce the issue, which slows down troubleshooting. To solve this problem, the system initiates a dump operation upon detecting a potential hardware issue, and captures the current status information. The msDebug tool parses the dump file of an abnormal operator. You can collect sufficient data for fault analysis even without a stress test. These functions enhance hardware exception detection and minimize repetitive stress tests.
+If a hardware issue happens onsite, repeated stress tests are needed to reproduce the issue, which slows down troubleshooting. To solve this problem, the system initiates a dump operation upon detecting a potential hardware issue, and captures the current status information. The msDebug tool parses the dump file of an abnormal operator. You can collect sufficient data for fault analysis even without a stress test. These functions improve the efficiency of troubleshooting hardware exceptions and reduce the inconvenience caused by repeated stress tests.
 
 ### Precautions
 
 If you enable the dump function for abnormal operators, you cannot use other functions of msDebug after the configuration.
 
-The total abnormal-operator core file size must not exceed 300 GiB. A single global memory entry must not exceed 120 GiB, and a single local memory entry must not exceed 10 GiB. The GM and local memory limits apply per entry, not to the sum of entries of the same memory type. `1 GiB = 1024 * 1024 * 1024 bytes`. Exceeding a respective limit triggers a size check. Ensure sufficient host memory when loading a large core file.
+The total abnormal-operator core file size must not exceed 300 GiB. A single global memory entry must not exceed 120 GiB, and a single local memory entry must not exceed 10 GiB. The GM and local memory limits apply per entry, not to the sum of entries of the same memory type. `1 GiB = 1024 * 1024 * 1024 bytes`. Exceeding the corresponding threshold triggers a size check. Ensure sufficient host memory when loading a large core file.
 
 ### Example
 
-1. Enable the function of generating core files for abnormal operators by referring to the configuration file example (dump configuration for abnormal operators) in "acl API Reference (C)" \> "System Configuration" \> [aclInit](https://www.hiascend.com/document/detail/en/CANNCommunityEdition/latest/API/runtimeapi/aclcppdevg_03_0022.html#ZH-CN_TOPIC_0000002594788866__section1939018362581) in Application Development Guide (C&C++).
+1. Enable the function of generating core files for abnormal operators by referring to the configuration file example (dump configuration for abnormal operators) in "acl API Reference (C)" \> "System Configuration" \> [aclInit](https://gitcode.com/cann/runtime/blob/9.3.0/docs/en/api_ref/02_initialization_and_deinitialization.md#aclInit) in Application Development Guide (C&C++).
 
     > [!NOTE]
     >

@@ -7,7 +7,7 @@
 msDebug is an operator debugging tool designed for Ascend devices. It is used to debug operator programs executed on the NPU and provides key debugging capabilities for operator developers, including reading the memory and registers of Ascend devices, and pausing and resuming program running status.
 This document demonstrates the core functions of msDebug based on the simple addition operator developed in the introductory tutorial. It helps beginners intuitively experience the efficiency and convenience the tool brings to the operator development process.
 
-This document assumes that you have completed all operations in <a href="https://gitcode.com/Ascend/msot/blob/master/docs/en/quick_start/op_tool_quick_start.md" target="_blank">Operator Development Toolchain Quick Start</a>. If you have not done so, complete that guide first for a better learning experience.
+This document assumes that you have completed all operations in the [Operator Development Toolchain Quick Start](https://gitcode.com/Ascend/msot/blob/26.3.0/docs/en/quick_start/op_tool_quick_start.md). If you have not done so, complete that guide first for a better learning experience.
 
 ## 2. Operation
 
@@ -19,7 +19,7 @@ This tutorial **supports only** standardized CANN container environments. It is 
 #### 2.1.1 Installing a CANN Container Environment
 
 ✅ **Strictly follow the guide below to complete the environment installation:**  
-👉 **<a href="https://gitcode.com/Ascend/msot/blob/master/docs/en/quick_start/installation_guide.md" target="_blank">Ascend AI Operator Development Toolchain Learning Environment Installation Guide</a>**
+👉 **[Ascend AI Operator Development Toolchain Learning Environment Installation Guide](https://gitcode.com/Ascend/msot/blob/26.3.0/docs/en/quick_start/installation_guide.md)**
 
 > ⏱️ **Estimated time in an environment with external network access: about 3 minutes**  
 > After the installation, you will get a standardized container environment with all operator tools, sample code, and dependent libraries preinstalled.
@@ -37,7 +37,7 @@ Before the hands-on experience below, **copy the entire script below and paste i
 
 ### 2.2 [Prerequisite] Completing Operator Project Preparation
 
-Follow section 2.3 in <a href="https://gitcode.com/Ascend/msot/blob/master/docs/en/quick_start/op_tool_quick_start.md#23-development-building-the-operator-project-msopgen" target="_blank">Operator Development Toolchain Quick Start</a> to complete the operator project preparation.
+Follow section 2.3 in [Operator Development Toolchain Quick Start](https://gitcode.com/Ascend/msot/blob/26.3.0/docs/en/quick_start/op_tool_quick_start.md#23-development-building-the-operator-project-msopgen) to complete the operator project preparation.
 
 ### 2.3 [Debugging] Debugging Operator Code Using Breakpoints (msDebug)
 
@@ -47,9 +47,9 @@ If the operator function is abnormal, you can use msDebug to debug the operator 
 
 > [!CAUTION]
 > 
-> **msDebug requires the root permission.**
+> **msDebug requires root privileges.**
 > 
-> msDebug can work properly only when the kernel debugging switch `/proc/debug_switch` is enabled. However, for security purposes, the switch is disabled by default and can be enabled only by the `root` user.
+> msDebug can work properly only when the kernel debugging switch `/proc/debug_switch` is enabled. However, for security purposes, the switch is disabled by default and can be enabled only by the root user.
 > This may not be possible in many environments (such as shared development machines and containers). In this case, contact the system administrator to enable the function or experience it in a privileged container.
 
 Check whether the kernel debugging switch `debug_switch` is enabled.
@@ -58,18 +58,18 @@ Check whether the kernel debugging switch `debug_switch` is enabled.
 cat /proc/debug_switch
 ```
 
-If the output value is not 1, run the following command with the `root` permission:
+If the output value is not 1, run the following command with root privileges:
 
 ```shell
 echo 1 > /proc/debug_switch
 ```
 
-If the value cannot be set to 1, the msDebug function is unavailable. In this case, skip this section.
+If the value cannot be set to 1, the msDebug function is unavailable. In this case, skip the msDebug walkthrough in this section.
 
 #### 2.3.2 Modifying Compilation Options and Redeploying the Operator
 
 **1. Modifying the compilation options.**
-Insert a line of configuration to the first line of the `CMakeLists.txt` file on the kernel to enable debugging information and disable compilation optimization.
+Insert the following configuration at the beginning of the `CMakeLists.txt` file on the kernel side to enable debugging information and disable compilation optimization.
 
 ```shell
 cd ~/ot_demo/workspace/src/AddCustom
@@ -82,6 +82,7 @@ printf '%s\n' "if(COMMAND add_ops_compile_options)" "  add_ops_compile_options(A
 ```shell
 bash ./build.sh
 MY_OP_PKG=$(find ./build_out -maxdepth 1 -name "custom_opp_*.run" | head -1) && bash $MY_OP_PKG
+export LD_LIBRARY_PATH=${ASCEND_HOME_PATH}/opp/vendors/customize/op_api/lib:$LD_LIBRARY_PATH
 ```
 
 #### 2.3.3 Debugging with Breakpoints and Viewing Variables
@@ -105,15 +106,11 @@ b add_custom.cpp:34
 > 
 > **If you perform operations in the directly applied container environment, pay attention to the fact that the `/proc/debug_switch = 1` may be in a false state.**
 > 
-> If you perform operations in the container environment provided by the cloud service provider, even if the `/proc/debug_switch` is successfully set to 1 and queried in the container, the status may be false. For security purposes, the underlying host machine usually isolates the `/proc` directory through mechanisms such as copy-on-write (CoW), shadow files, or overlay mount. As a result, the settings do not take effect.
+> If you perform operations in the container environment provided by the cloud service provider, even if `/proc/debug_switch` is successfully set to 1 and queried in the container, the status may be false. For security purposes, the underlying host machine usually isolates the `/proc` directory through mechanisms such as copy-on-write (CoW), shadow files, or overlay mount. As a result, the settings do not take effect.
 > 
-> In this case, setting breakpoints as described in the previous section will trigger a warning. When you run the `run` command according to the following sections, the following error message is displayed:
->
-> ```text
-> error: 'A' packet returned an error: 8
-> ```
->
-> If you cannot correctly set `/proc/debug_switch` on the host machine with the `root` permission or you do not have the conditions to switch to another proper environment, skip the hands-on experience of `msDebug` in this section.
+> During breakpoint setup, the messages `Breakpoint 1: no locations (pending on future shared library load)` and `WARNING: Unable to resolve breakpoint to any actual locations` are normal. The kernel object file of the operator is not loaded before `run` executes, and it is resolved and hit automatically when `run` executes. Only when the `run` command reports `error: 'A' packet returned an error: 8` does this indicate that `/proc/debug_switch` has not actually taken effect and that the debugging channel is unavailable.
+> 
+> If you cannot correctly set `/proc/debug_switch` on the host machine with root privileges or you do not have the conditions to switch to another proper environment, skip the hands-on experience of msDebug in this section.
 
 ##### 2.3.3.3 Running an Operator
 
@@ -219,7 +216,7 @@ Output example:
 
 ##### 2.3.3.8 Querying Task Information of an Operator
 
-```shell
+```text
 ascend info tasks
 ```
 
@@ -233,7 +230,7 @@ Output example:
 
 ##### 2.3.3.9 Querying Stream Information of an Operator
 
-```shell
+```text
 ascend info stream
 ```
 
@@ -247,7 +244,7 @@ Output example:
 
 ##### 2.3.3.10 Querying Block Information of an Operator
 
-```shell
+```text
 ascend info blocks
 ```
 

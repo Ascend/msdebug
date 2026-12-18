@@ -1,6 +1,6 @@
 # LICENSE Statement
 
-## Product Code License
+## Code License
 
 The Apache License 2.0 with LLVM exception is used. For details, see the [LICENSE](../../../LICENSE.TXT).
 

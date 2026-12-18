@@ -8,7 +8,7 @@ This section shows how to use msDebug to debug a vector operator on the board. T
 
 **Preparations**
 
-- Obtain the [sample project](https://gitcode.com/Ascend/mstt/tree/7.0.RC3/sample).
+- Click the [link](https://gitcode.com/Ascend/mstt/tree/7.0.RC3/sample) to obtain the sample project and prepare for operator debugging.
 - Configure related environment variables. For details, see the [MindStudio Debugger User Guide](../user_guide/msdebug_user_guide.md).
 
 **Procedure**
@@ -31,7 +31,7 @@ This section shows how to use msDebug to debug a vector operator on the board. T
 
         ```bash
         cd ./mstt/sample/normal_sample/vec_only/
-        make clean && make
+        make
         ```
 
 2. Set a breakpoint.
@@ -40,7 +40,7 @@ This section shows how to use msDebug to debug a vector operator on the board. T
         ```bash
         msdebug add.fatbin
         (msdebug) target create "add.fatbin"
-        Current executable set to '/home/mindstudio/projects/mstt/sample/build/add.fatbin' (aarch64).
+        Current executable set to '/home/mindstudio/projects/mstt/sample/normal_sample/vec_only/add.fatbin' (aarch64).
         (msdebug)
         ```
 
@@ -206,7 +206,7 @@ This section shows how to use msDebug to debug a vector operator on the board. T
 
 **Preparations**
 
-Obtain the [sample project](https://gitcode.com/cann/cann-learning-hub/tree/master/tutorials/ascendc_operator_development/03_intermediate_vector_operator_development/src/custom_op_04) for operator debugging.
+Click the [link](https://gitcode.com/cann/cann-learning-hub/tree/master/tutorials/ascendc_operator_development/03_intermediate_vector_operator_development/src/custom_op_04) to obtain the sample project and prepare for operator debugging.
 
 > [!NOTE]
 >
@@ -245,7 +245,6 @@ Obtain the [sample project](https://gitcode.com/cann/cann-learning-hub/tree/mast
     mkdir -p build && cd build
     cmake -DCMAKE_BUILD_TYPE=Debug .. && make -j binary package
     bash custom_opp_*.run -q
-    source $ASCEND_HOME_PATH/opp/vendors/customize/bin/set_env.bash
     ```
 
 4. Go to the single-operator calling application directory, and compile the application to obtain the executable file `execute_add_op`. <a id="step-4"></a>
@@ -311,7 +310,7 @@ This section shows how to use msDebug to debug the add operator called by a PyTo
 
 **Preparations**
 
-- Obtain the [sample project](https://gitcode.com/cann/cann-learning-hub/tree/6dfac1dad4b8eb9a3cd08322c76f98039480ea31/tutorials/ascendc_operator_development_light/02_AscendC_basic/src/02.06/kernel_pytorch_call) for operator debugging.
+- Click the [link](https://gitcode.com/cann/cann-learning-hub/tree/6dfac1dad4b8eb9a3cd08322c76f98039480ea31/tutorials/ascendc_operator_development_light/02_AscendC_basic/src/02.06/kernel_pytorch_call) to obtain the sample project and prepare for operator debugging.
 
     > [!NOTE]
     >
@@ -323,7 +322,7 @@ This section shows how to use msDebug to debug the add operator called by a PyTo
     >    git clone https://gitcode.com/cann/cann-learning-hub.git && cd cann-learning-hub && git checkout 6dfac1dad4b8
     >    ```
 
-- Install the PyTorch framework and TorchNPU plugin by referring to [TorchNPU Software Installation](https://gitcode.com/Ascend/pytorch/blob/v2.7.1-26.1.0/docs/en/installation_guide/installation_description.md).
+- Install the PyTorch framework and TorchNPU plugin by referring to [TorchNPU Software Installation](https://gitcode.com/Ascend/pytorch/blob/v2.15.0-26.3.0/docs/en/installation_guide/_menu_installation_guide.md).
 - Configure related environment variables. For details, see the [MindStudio Debugger User Guide](../user_guide/msdebug_user_guide.md).
 
 **Procedure**
@@ -370,7 +369,7 @@ This section shows how to use msDebug to debug the add operator called by a PyTo
 3. Run the following commands to compile the operator and generate the dynamic library.
 
     ```bash
-    source ${install_path}/cann/set_env.sh
+    source $ASCEND_HOME_PATH/bin/setenv.bash
     mkdir -p build && cd build
     cmake -DCMAKE_ASC_ARCHITECTURES=dav-2201 ..
     make -j
@@ -449,7 +448,7 @@ This section shows how to use msDebug to debug a template library operator (matm
 
 **Preparations** <a id="preparations"></a>
 
-- Obtain the [sample project](https://gitcode.com/cann/catlass).
+- Click the [link](https://gitcode.com/cann/catlass) to obtain the sample project and prepare for operator debugging.
 - Configure related environment variables. For details, see the [MindStudio Debugger User Guide](../user_guide/msdebug_user_guide.md).
 
 **Procedure**

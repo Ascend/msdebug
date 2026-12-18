@@ -21,7 +21,7 @@ Process 11520 stopped
 
 **Solution**
 
-As the root user, run the following command to set the target device's log level to INFO. Replace `{device_id}` with the actual device ID, then retry debugging.
+As the root user, run the following command to set the log level of the target device to `INFO`. Replace `{device_id}` with the actual device ID and then retry debugging.
 
 ```bash
 msnpureport -g info -d {device_id}
@@ -93,7 +93,7 @@ The size of the workspace input parameter in the kernel function is set to 0 in 
 
 **Solution**
 
-Set the workspace size from 0 to the reserved memory size by referring to section "Operator Implementation" \> "Project-based Operator Development" \> [Host-side Tiling Implementation](https://www.hiascend.com/document/detail/en/CANNCommunityEdition/910/programug/Ascendcopdevg/docs/guide/ProgrammingGuide/AdvancedProgramming/AclnnOperatorProjectBasedDevelopment/HostSideTilingImplementation/BasicProcess.md) in *Ascend C Operator Development Guide*. During API compute, some workspace memory is required as the cache. Therefore, the operator tiling function needs to reserve workspace memory for the API. The reserved memory size can be obtained by calling `GetLibApiWorkSpaceSize`. See the following code:
+Set the workspace size from 0 to the reserved memory size by referring to "Operator Implementation" \> "Project-Based Operator Development" \> [Host-side Tiling Implementation](https://gitcode.com/cann/asc-devkit/blob/9.3.0/docs/en/guide/programming_guide/advanced_programming/aclnn_operator_development/design_and_implementation/host_tiling_implementation.md) in Ascend C Operator Development Guide. During computation, the API requires some workspace memory as a cache. Therefore, the operator tiling function needs to reserve workspace memory for the API. You can obtain the reserved memory size by calling `GetLibApiWorkSpaceSize`. See the following code:
 
 ```cpp
 #include "tiling/platform/platform_ascendc.h"
@@ -134,7 +134,7 @@ Run the following commands to avoid this problem:
 
 **Symptom**
 
-The following error message is displayed during `O0` compilation:
+The following error message is displayed during `-O0` compilation:
 
 ```bash
 ld.lld: error: undefined symbol: g_opSystemRunCfg
