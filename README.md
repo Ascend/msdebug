@@ -18,6 +18,7 @@
 
 <span style="font-size:14px;">
 
+🔹 **[2026.12.19]**：MindStudio Debugger 26.3.0 版本发布，新增 NPU Kernel 反汇编调试、同代际 SoC 自动扩展、异常算子 dump 规格放宽与容错加载增强，详情请参见《[版本说明](https://gitcode.com/Ascend/msdebug/releases/tag/tag_MindStudio_26.3.0.B090_001)》。  
 🔹 **[2025.12.31]**：MindStudio Debugger 项目全面开源
 
 </span>
