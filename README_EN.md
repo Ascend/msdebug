@@ -18,6 +18,7 @@ English | [简体中文](README.md)
 
 <span style="font-size:14px;">
 
+🔹 **[Dec 19, 2026]**: MindStudio Debugger 26.3.0 is released with NPU kernel disassembly debugging, automatic adaptation across same-generation SoCs, relaxed abnormal-operator dump limits, and enhanced fault-tolerant loading. For details, see [Release Notes](https://gitcode.com/Ascend/msdebug/releases/tag/tag_MindStudio_26.3.0.B090_001).  
 🔹 **[Dec 31, 2025]**: MindStudio Debugger is fully open-sourced.
 
 </span>
