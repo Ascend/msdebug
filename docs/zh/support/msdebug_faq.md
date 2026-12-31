@@ -1,6 +1,6 @@
 # **FAQ**
 
-## msDebug工具打印Tensor变量功能不可用，提示“unavailable”或“memory read failed”
+## msDebug工具打印Tensor变量功能不可用，提示unavailable或memory read failed
 
 **问题现象**
 
@@ -76,7 +76,7 @@ size_t* currentWorkspace = context->GetWorkspaceSizes(1); // 只使用1块Worksp
 currentWorkspace[0]= systemWorkspaceSize;
 ```
 
-## msDebug工具在Docker中执行“run”命令运行程序后，提示“'A' packet returned an error: 8”
+## msDebug工具在Docker中执行run命令运行程序后，提示'A' packet returned an error: 8
 
 **问题现象**
 

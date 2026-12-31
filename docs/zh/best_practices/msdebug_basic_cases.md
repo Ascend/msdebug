@@ -37,7 +37,7 @@
         ```
 
 2. 设置断点。
-    1. 启动msDebug工具拉起算子程序，进入调试界面。
+    1. 启动msDebug工具加载算子程序，进入调试界面。
 
         ```bash
         msdebug add.fatbin
@@ -212,7 +212,7 @@
 
 > [!NOTE]
 >
->- 此样例工程不支持Atlas A3 系列产品。
+>- 此样例工程不支持Atlas A3系列产品。
 >- 下载代码样例时，需执行以下命令指定分支版本。
 >
 >    ```bash
@@ -318,7 +318,7 @@
     > [!NOTE]
     >
     > - 此样例使用torch.library机制将Ascend C Kernel注册为PyTorch自定义算子，编译为独立动态库，无需重编torch_npu。
-    > - 此样例工程不支持Atlas A3 系列产品。
+    > - 此样例工程不支持Atlas A3系列产品。
     > - 下载代码样例时，需执行以下命令指定分支版本。
     >
     >    ```bash
@@ -388,7 +388,7 @@
     OK
     ```
 
-5. 启动msDebug工具拉起Python程序，进入调试界面。
+5. 启动msDebug工具加载Python程序，进入调试界面。
 
     ```bash
     msdebug python3 ../add_custom_test.py
@@ -464,7 +464,7 @@
     bash ./scripts/build.sh 00_basic_matmul --debug --msdebug
     ```
 
-2. 启动msDebug工具拉起算子程序，进入调试界面。
+2. 启动msDebug工具加载算子程序，进入调试界面。
 
     ```bash
     msdebug ./output/bin/00_basic_matmul 256 512 1024 0
@@ -507,7 +507,7 @@
 
     > [!NOTE]
     >
-    > **_ZN7Catlass13KernelAdapterINS_4Gemm6Kernel11BasicMatmulINS1_5Blo**为模板库的kernel名字，示例仅显示前面64位。
+    > **_ZN7Catlass13KernelAdapterINS_4Gemm6Kernel11BasicMatmulINS1_5Blo**为模板库的kernel名称，示例仅显示前面64位。
 
 5. 检视信息。
 

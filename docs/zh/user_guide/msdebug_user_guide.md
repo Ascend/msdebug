@@ -71,7 +71,7 @@ msDebug工具还提供了以下扩展程序，具体请参考[**表 1** 扩展�
 
 - Atlas A3系列产品
 - Atlas A2系列产品
-- Atlas 推理系列产品
+- Atlas推理系列产品
 - Ascend 950PR&950DT系列产品
 
 > [!NOTE]
@@ -197,7 +197,7 @@ msDebug工具还提供了以下扩展程序，具体请参考[**表 1** 扩展�
 </td>
 <td class="cellrowborder" valign="top" width="11.4%" headers="mcps1.2.5.1.2 "><p id="zh-cn_topic_0000001979357376_zh-cn_topic_0000001831604757_p435865434526">-</p>
 </td>
-<td class="cellrowborder" valign="top" width="28.84%" headers="mcps1.2.5.1.3 "><p id="zh-cn_topic_0000001979357376_zh-cn_topic_0000001831604757_p735955412485">查询当前聚焦的核所用的simt线程相关信息，支持上板调试simt_vf下使用。</p>
+<td class="cellrowborder" valign="top" width="28.84%" headers="mcps1.2.5.1.3 "><p id="zh-cn_topic_0000001979357376_zh-cn_topic_0000001831604757_p735955412485">查询当前聚焦的核所用的SIMT线程相关信息，支持上板调试simt_vf下使用。</p>
 </td>
 <td class="cellrowborder" valign="top" width="39.01%" headers="mcps1.2.5.1.4 "><pre class="code_wrap" id="zh-cn_topic_0000001979357376_zh-cn_topic_0000001831604757_screen638314455">ascend thread &lt;thread-id&gt; </pre>
 </td>
@@ -206,7 +206,7 @@ msDebug工具还提供了以下扩展程序，具体请参考[**表 1** 扩展�
 </td>
 <td class="cellrowborder" valign="top" width="11.4%" headers="mcps1.2.5.1.2 "><p id="zh-cn_topic_0000001979357376_zh-cn_topic_0000001831604757_p435865434578">-</p>
 </td>
-<td class="cellrowborder" valign="top" width="28.84%" headers="mcps1.2.5.1.3 "><p id="zh-cn_topic_0000001979357376_zh-cn_topic_0000001831604757_p735955412488">切换调试器所聚焦的simt线程信息，支持上板调试simt_vf下使用。</p>
+<td class="cellrowborder" valign="top" width="28.84%" headers="mcps1.2.5.1.3 "><p id="zh-cn_topic_0000001979357376_zh-cn_topic_0000001831604757_p735955412488">切换调试器所聚焦的SIMT线程信息，支持上板调试simt_vf下使用。</p>
 </td>
 <td class="cellrowborder" valign="top" width="39.01%" headers="mcps1.2.5.1.4 "><pre class="code_wrap" id="zh-cn_topic_0000001979357376_zh-cn_topic_0000001831604757_screen5372121319416">ascend thread &lt;(thread_id_x, thread_id_y, thread_id_z)&gt;</pre>
 </td>
@@ -272,7 +272,7 @@ msDebug工具还提供了以下扩展程序，具体请参考[**表 1** 扩展�
 </td>
 <td class="cellrowborder" valign="top" width="11.4%" headers="mcps1.2.5.1.2 "><p id="zh-cn_topic_0000001979357376_zh-cn_topic_0000001831604757_p18621740153413">re r</p>
 </td>
-<td class="cellrowborder" valign="top" width="28.84%" headers="mcps1.2.5.1.3 "><p id="zh-cn_topic_0000001979357376_zh-cn_topic_0000001831604757_p6621240193419">读取寄存器值；-a读取所有寄存器值；$REG_NAME读取指定名称的寄存器值；</p>
+<td class="cellrowborder" valign="top" width="28.84%" headers="mcps1.2.5.1.3 "><p id="zh-cn_topic_0000001979357376_zh-cn_topic_0000001831604757_p6621240193419">读取寄存器值；-a读取所有寄存器值；$REG_NAME读取指定名称的寄存器值。</p>
 </td>
 <td class="cellrowborder" valign="top" width="39.01%" headers="mcps1.2.5.1.4 "><pre class="code_wrap" id="zh-cn_topic_0000001979357376_zh-cn_topic_0000001831604757_screen114593337362">register read -a
 re r $PC</pre>
@@ -572,7 +572,7 @@ Process 2625643 stopped
 - Ascend 950PR&950DT系列产品的场景中，simd vf函数及其子函数必须inline，导致大量代码行信息丢失，无法解析出断点信息。可通过在simd vf内添加`__asm__("NOP")`语句，并在该行设置断点。
 
     ```cpp
-    __simd_vf__ inline void funcA () {
+    __simd_vf__ inline void funcA() {
         for(uint16_t i = 0; i < repeatTimes; ++i) {
             AscendC::Reg::LoadAlign<>(xxxx);
             __asm__("NOP"); // 增加这一行后，断点可以设置在这行
@@ -826,7 +826,7 @@ LocalTensor一般用于存放AI Core中Local Memory（内部存储）的数据�
 
 1. 将断点设置在需要调试的位置，并运行。断点设置的具体操作请参见[断点设置功能介绍](#断点设置功能介绍)。
 
-    ```cpp
+    ```bash
     (msdebug) r       // 运行
     Process 177943 launched: '${INSTALL_DIR}/projects/mix/matmul_leakyrelu.fatbin' (aarch64)
     [Launch of Kernel matmul_leakyrelu_custom on Device 1]
@@ -846,7 +846,7 @@ LocalTensor一般用于存放AI Core中Local Memory（内部存储）的数据�
 
 2. 输入next或n命令后，开始单步执行。
 
-    ```cpp
+    ```bash
     (msdebug) n
     Process 177943 stopped
     [Switching to focus on Kernel matmul_leakyrelu_custom, CoreId 44, Type aiv]
@@ -861,7 +861,7 @@ LocalTensor一般用于存放AI Core中Local Memory（内部存储）的数据�
 
 3. 输入`ascend info cores`命令，查看所有核的PC信息和停止原因。
 
-    ```cpp
+    ```bash
     (msdebug) ascend info cores
       CoreId Type Device Stream Task Block               PC    stop reason Filename Line
           12  aic      1     3    0     0  0x12c0c00f03b0  breakpoint 1.2       NA   NA
@@ -887,7 +887,7 @@ LocalTensor一般用于存放AI Core中Local Memory（内部存储）的数据�
 
 1. 将断点设置在需要调试的位置，并运行。断点设置的具体操作请参见[断点设置功能介绍](#断点设置功能介绍)。
 
-    ```cpp
+    ```bash
     (msdebug) r                // 运行
     Process 180938 launched: '${INSTALL_DIR}/test/mstt/sample/normal_sample/mix/matmul_leakyrelu.fatbin' (aarch64)
     [Launch of Kernel matmul_leakyrelu_custom on Device 1]
@@ -923,7 +923,7 @@ LocalTensor一般用于存放AI Core中Local Memory（内部存储）的数据�
 
 3. 输入`ascend info cores`命令，查看所有核的PC信息和停止原因。
 
-    ```cpp
+    ```bash
     (msdebug) ascend info cores
       CoreId Type Device Stream Task Block               PC    stop reason Filename Line
           13  aic      1     3    0     0  0x12c0c00f1f88  breakpoint 1.1       NA   NA
@@ -933,7 +933,7 @@ LocalTensor一般用于存放AI Core中Local Memory（内部存储）的数据�
 
     > [!NOTE]
     >
-    > - 当前核的停止原因既有调试函数又有断点时，将展示为breakpoint。
+    > - 当前核的停止原因既有单步调试又有断点时，将展示为breakpoint。
     > - 单步调试时，不支持直接从`main scalar`调试到`simd/simt vf`。
 
 4. 调试完CopyOut函数后，运行`finish`命令退出CopyOut函数，并返回主程序继续执行。
@@ -1075,7 +1075,7 @@ device_debugdata_0`_Z17sobel_edge_detectP9EdgePixelPjPKhii_simt_entry:
 
 1. Host侧或Device侧的算子运行程序卡顿时，用户可通过键盘输入“CTRL+C”，可手动中断算子运行程序并回显中断位置信息。
 
-    ```cpp
+    ```bash
     (msdebug) r
     Process 173221 launched: '${INSTALL_DIR}/projects/mix/matmul_leakyrelu.fatbin' (aarch64)
     [Launch of Kernel matmul_leakyrelu_custom on Device 1]
@@ -1109,7 +1109,7 @@ device_debugdata_0`_Z17sobel_edge_detectP9EdgePixelPjPKhii_simt_entry:
 
 ### 使用示例
 
-- 如果当前运行的核为aiv的“core 2”，指定切换的核为aiv的“core 3”。
+- 如果当前运行的核为AIV的“core 2”，指定切换的核为AIV的“core 3”。
 
     ```bash
     (msdebug) ascend aiv 3
@@ -1135,7 +1135,7 @@ device_debugdata_0`_Z17sobel_edge_detectP9EdgePixelPjPKhii_simt_entry:
     *      3  aiv      1     3    0     0  0x12c0c00f8d3c  breakpoint 1.1       NA   NA
     ```
 
-- 如果当前运行的核为aiv的“core 3”，指定切换的核为aic的“core 17”。
+- 如果当前运行的核为AIV的“core 3”，指定切换的核为AIC的“core 17”。
 
     ```bash
     (msdebug) ascend aic 17
@@ -1298,7 +1298,7 @@ device_debugdata_0`_Z17sobel_edge_detectP9EdgePixelPjPKhii_simt_entry:
 
 **ascend info cores**
 
-输入以下命令查询算子运行的核信息，\*所在行代表当前聚焦的核。如下所示当前聚焦的核为aiv的“core 0”。
+输入以下命令查询算子运行的核信息，\*所在行代表当前聚焦的核。如下所示当前聚焦的核为AIV的“core 0”。
 
 ```bash
 (msdebug) ascend info cores
@@ -1320,12 +1320,12 @@ device_debugdata_0`_Z17sobel_edge_detectP9EdgePixelPjPKhii_simt_entry:
 </thead>
 <tbody><tr id="zh-cn_topic_0000001979517160_zh-cn_topic_0000001757581488_row8965173412815"><td class="cellrowborder" valign="top" width="30.8%" headers="mcps1.2.3.1.1 "><p id="zh-cn_topic_0000001979517160_zh-cn_topic_0000001757581488_p13965153414286">CoreId</p>
 </td>
-<td class="cellrowborder" valign="top" width="69.19999999999999%" headers="mcps1.2.3.1.2 "><p id="zh-cn_topic_0000001979517160_zh-cn_topic_0000001757581488_p89651234152813">aiv或aic的核id，从0开始。</p>
+<td class="cellrowborder" valign="top" width="69.19999999999999%" headers="mcps1.2.3.1.2 "><p id="zh-cn_topic_0000001979517160_zh-cn_topic_0000001757581488_p89651234152813">AIV或AIC的核id，从0开始。</p>
 </td>
 </tr>
 <tr id="zh-cn_topic_0000001979517160_zh-cn_topic_0000001757581488_row696514346288"><td class="cellrowborder" valign="top" width="30.8%" headers="mcps1.2.3.1.1 "><p id="zh-cn_topic_0000001979517160_zh-cn_topic_0000001757581488_p149651344286">Type</p>
 </td>
-<td class="cellrowborder" valign="top" width="69.19999999999999%" headers="mcps1.2.3.1.2 "><p id="zh-cn_topic_0000001979517160_zh-cn_topic_0000001757581488_p169658340287">核类型，包括aic或aiv。</p>
+<td class="cellrowborder" valign="top" width="69.19999999999999%" headers="mcps1.2.3.1.2 "><p id="zh-cn_topic_0000001979517160_zh-cn_topic_0000001757581488_p169658340287">核类型，包括AIC或AIV。</p>
 </td>
 </tr>
 <tr id="zh-cn_topic_0000001979517160_zh-cn_topic_0000001757581488_row13965153432813"><td class="cellrowborder" valign="top" width="30.8%" headers="mcps1.2.3.1.1 "><p id="zh-cn_topic_0000001979517160_zh-cn_topic_0000001757581488_p19651534102819">Device</p>
@@ -1373,7 +1373,7 @@ device_debugdata_0`_Z17sobel_edge_detectP9EdgePixelPjPKhii_simt_entry:
 
 **ascend info stream**
 
-输入以下命令查询算子运行的Stream信息，\*所在行代表当前聚焦的Stream，包括Device ID、Stream ID、Type（核类型，包括aic或aiv）。
+输入以下命令查询算子运行的Stream信息，\*所在行代表当前聚焦的Stream，包括Device ID、Stream ID、Type（核类型，包括AIC或AIV）。
 
 ```bash
 (msdebug) ascend info stream
@@ -1470,7 +1470,7 @@ Current stop state of all blocks:
 
 **ascend thread &lt;thread id&gt;**
 
-查询当前聚焦的核所用的simt线程相关信息。
+查询当前聚焦的核所用的SIMT线程相关信息。
 
 ```bash
 (msdebug) ascend thread 100
@@ -1488,7 +1488,7 @@ Current stop state of all blocks:
 
 **ascend thread &lt;(thread_id_x, thread_id_y, thread_id_z)&gt;**
 
-切换调试器所聚焦的simt线程信息。
+切换调试器所聚焦的SIMT线程信息。
 
 ```bash
 (msdebug) ascend thread (0,8,0)
@@ -1518,7 +1518,7 @@ Current stop state of all blocks:
 
 ### 使用示例
 
-1. 参见《应用开发指南 (C&C++)》的"acl API参考（C）\> 系统配置 \> [aclInit](https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/latest/API/runtimeapi/aclcppdevg_03_0022.html#ZH-CN_TOPIC_0000002594788866__section1939018362581)"章节的配置文件示例（异常算子Dump配置），开启生成异常算子core文件的功能。
+1. 参见《应用开发指南 (C&C++)》的“acl API参考（C）\> 系统配置 \> [aclInit](https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/latest/API/runtimeapi/aclcppdevg_03_0022.html#ZH-CN_TOPIC_0000002594788866__section1939018362581)”章节的配置文件示例（异常算子Dump配置），开启生成异常算子core文件的功能。
 
     > [!NOTE]
     >
